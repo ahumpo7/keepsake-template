@@ -1,0 +1,37 @@
+# Keepsake Scrapbook — Couple Memory & Date Night App 💕
+
+A cozy, interactive digital scrapbook, **Love Map**, **Date Night Cookbook**, **Photo Booth**, **Bucket List**, **Date Roulette**, and **Scavenger Hunt** built for couples to host privately for free.
+
+## ✨ What's Included
+- **Corkboard Scrapbook:** Pin Polaroid date cards with multiple photos, captions, hidden scratch-off love notes, Spotify song links, and custom wallpapers.
+- **Interactive Love Map:** Plot every date spot (including multi-stop dates with connecting route lines!) on an interactive map.
+- **Private Social Card Export:** Export any date card as a 1080p Instagram Story, Post, or Polaroid collage with zero website links included.
+- **Date Night Cookbook:** Save recipes, scan recipe cards with built-in AI OCR, rate dishes per partner, leave tasting notes, and merge grocery lists.
+- **Photo Booth & Date Wrapped:** Create 3- or 4-photo vintage filmstrips and watch an animated movie recap of your memories.
+- **Seasonal & Yearly Editions:** Automatic December winter/holiday accents and fresh yearly boards.
+
+---
+
+## 🚀 Host Your Own in 5 Minutes (Free)
+
+### 1. Deploy the Website (Vercel or Netlify)
+1. Push this folder to your own GitHub repository (or use a **Deploy with Vercel** button once published on GitHub).
+2. Import the repository into [Vercel](https://vercel.com) or [Netlify](https://netlify.com) (framework preset: **Vite**, build command: `npm run build`, output directory: `dist`).
+3. Open your new site URL — the **First-Time Setup Wizard** will greet you!
+
+### 2. Connect Free Cloud Sync (Optional, for Multi-Device Sync)
+1. Create a free project at [supabase.com](https://supabase.com).
+2. Open **SQL Editor** → paste the contents of [`supabase_setup.sql`](./supabase_setup.sql) → click **Run**.
+3. Copy your **Project URL** and **Anon / Publishable Key** from **Project Settings → API**.
+4. Paste them into the **Setup Wizard** (or **Settings** inside the app), or set `VITE_SUPABASE_URL` and `VITE_SUPABASE_ANON_KEY` in your hosting environment variables (see `.env.example`).
+
+---
+
+## 🛠️ Local Development
+
+```bash
+npm install
+npm run dev
+```
+
+Default editor passcode before onboarding: `1234` (you can change it anytime in Setup or Settings).
