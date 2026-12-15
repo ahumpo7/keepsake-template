@@ -28,7 +28,7 @@ export const US_STATES: Record<string, string> = {
 };
 
 /**
- * Extracts a US state abbreviation + full name from freeform text like "Deptford, NJ 08096" or "New Jersey".
+ * Extracts a US state abbreviation + full name from freeform text like "Austin, TX 78701" or "Texas".
  */
 export function extractStateHint(text?: string): { abbr: string; name: string } | null {
   if (!text || !text.trim()) return null;

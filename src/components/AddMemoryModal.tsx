@@ -52,8 +52,8 @@ export const AddMemoryModal: React.FC<AddMemoryModalProps> = ({
   // Location states
   const [locationName, setLocationName] = useState(editMemory?.location.name || '');
   const [locationCity, setLocationCity] = useState(editMemory?.location.city || '');
-  const [lat, setLat] = useState<number>(editMemory?.location.lat || 39.8407);
-  const [lng, setLng] = useState<number>(editMemory?.location.lng || -75.1843);
+  const [lat, setLat] = useState<number>(editMemory?.location.lat || 40.7128);
+  const [lng, setLng] = useState<number>(editMemory?.location.lng || -74.0060);
   const [extraLocations, setExtraLocations] = useState<MemoryLocation[]>(editMemory?.extraLocations || []);
   const [stateFilter, setStateFilter] = useState<string>(() => {
     const hint = extractStateHint(editMemory?.location.city || '');
@@ -230,8 +230,8 @@ export const AddMemoryModal: React.FC<AddMemoryModalProps> = ({
       setTime('7:00 PM');
       setLocationName('');
       setLocationCity('');
-      setLat(39.8407);
-      setLng(-75.1843);
+      setLat(40.7128);
+      setLng(-74.0060);
       setExtraLocations([]);
       setStateFilter('');
       setPhotos([
@@ -455,8 +455,8 @@ export const AddMemoryModal: React.FC<AddMemoryModalProps> = ({
       .map((loc) => ({
         name: loc.name.trim(),
         city: loc.city.trim(),
-        lat: Number(loc.lat) || finalLat || 39.8407,
-        lng: Number(loc.lng) || finalLng || -75.1843,
+        lat: Number(loc.lat) || finalLat || 40.7128,
+        lng: Number(loc.lng) || finalLng || -74.0060,
       }));
 
     const memoryToSave: Memory = {
@@ -467,8 +467,8 @@ export const AddMemoryModal: React.FC<AddMemoryModalProps> = ({
       location: {
         name: locationName.trim(),
         city: locationCity.trim(),
-        lat: finalLat || 39.8407,
-        lng: finalLng || -75.1843,
+        lat: finalLat || 40.7128,
+        lng: finalLng || -74.0060,
       },
       extraLocations: cleanedExtraLocations.length > 0 ? cleanedExtraLocations : undefined,
       photos: photos.map((p) => ({
@@ -623,7 +623,7 @@ export const AddMemoryModal: React.FC<AddMemoryModalProps> = ({
                   <Search className="w-4 h-4 text-stone-400 absolute left-3 top-1/2 -translate-y-1/2" />
                   <input
                     type="text"
-                    placeholder="🔎 Search venue, park, or address (e.g. 'Nellie's Crumb Cafe', 'Longwood Gardens')..."
+                    placeholder="🔎 Search venue, park, or address (e.g. 'Cornerstone Coffee', 'Central Park')..."
                     value={locSearchInput}
                     onChange={(e) => setLocSearchInput(e.target.value)}
                     className="w-full pl-9 pr-20 py-2 text-xs sm:text-sm bg-stone-50 border border-stone-200 rounded-xl focus:outline-hidden focus:ring-2 focus:ring-rose-400 focus:bg-white text-stone-900"
@@ -684,7 +684,7 @@ export const AddMemoryModal: React.FC<AddMemoryModalProps> = ({
                 <input
                   type="text"
                   required
-                  placeholder="e.g. Nellie's Crumb Cafe, Monarch Coffee..."
+                  placeholder="e.g. Cornerstone Coffeehouse, Central Park..."
                   value={locationName}
                   onChange={(e) => setLocationName(e.target.value)}
                   className="w-full px-3 py-2 text-xs bg-white border border-stone-200 rounded-xl focus:outline-hidden focus:ring-2 focus:ring-rose-400 font-semibold"
@@ -703,7 +703,7 @@ export const AddMemoryModal: React.FC<AddMemoryModalProps> = ({
                 </label>
                 <input
                   type="text"
-                  placeholder="e.g. 1341 Delsea Dr Unit B, Deptford, NJ 08096"
+                  placeholder="e.g. 123 Main St, Austin, TX 78701"
                   value={locationCity}
                   onChange={(e) => setLocationCity(e.target.value)}
                   onBlur={handleLookupCityCoordinates}
@@ -719,7 +719,7 @@ export const AddMemoryModal: React.FC<AddMemoryModalProps> = ({
                 <span>
                   Stop 1 Pin: <strong className="text-stone-900">{locationName || 'Date Location'}</strong>
                 </span>
-                <span className="text-stone-400">({lat ? lat.toFixed(4) : '39.8324'}, {lng ? lng.toFixed(4) : '-75.1248'})</span>
+                <span className="text-stone-400">({lat ? lat.toFixed(4) : '40.7128'}, {lng ? lng.toFixed(4) : '-74.0060'})</span>
               </div>
               <span className="text-emerald-700 font-bold flex items-center gap-1">
                 ✓ Ready for Love Map

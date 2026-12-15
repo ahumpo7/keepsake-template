@@ -45,8 +45,8 @@ import { useBodyScrollLock } from '../utils/scrollLock';
 
 export type MapSize = 'compact' | 'medium' | 'large';
 
-export const NJ_COORDINATES: [number, number] = [39.85, -74.5];
-export const NJ_ZOOM = 8.5;
+export const DEFAULT_MAP_COORDINATES: [number, number] = [39.8283, -98.5795];
+export const DEFAULT_MAP_ZOOM = 4;
 
 export interface RoadTripOrigin {
   id: string;
@@ -60,68 +60,52 @@ export interface RoadTripOrigin {
 
 export const PRESET_ROAD_TRIP_ORIGINS: RoadTripOrigin[] = [
   {
-    id: 'watkins-glen',
-    name: 'Watkins Glen & Finger Lakes, NY',
-    shortName: 'Watkins Glen',
-    lat: 42.3732,
-    lng: -76.8715,
-    description: 'Central Finger Lakes gorge, waterfalls & wine trail hub (Default)',
-  },
-  {
-    id: 'cherry-springs',
-    name: 'Cherry Springs & PA Wilds, PA',
-    shortName: 'Cherry Springs',
-    lat: 41.6628,
-    lng: -77.8236,
-    description: 'International Dark Sky Park & PA Grand Canyon corridor',
-  },
-  {
-    id: 'buffalo',
-    name: 'Buffalo & Western NY',
-    shortName: 'Buffalo',
-    lat: 42.8864,
-    lng: -78.8784,
-    description: 'Niagara Falls, Lake Erie & Western New York',
-  },
-  {
-    id: 'rochester',
-    name: 'Rochester & Lake Ontario, NY',
-    shortName: 'Rochester',
-    lat: 43.1566,
-    lng: -77.6088,
-    description: 'Genesee River valley & Lake Ontario shoreline',
-  },
-  {
-    id: 'pittsburgh',
-    name: 'Pittsburgh & Western PA',
-    shortName: 'Pittsburgh',
-    lat: 40.4406,
-    lng: -79.9959,
-    description: 'Three Rivers, Allegheny & Laurel Highlands',
-  },
-  {
-    id: 'syracuse',
-    name: 'Syracuse & Central NY',
-    shortName: 'Syracuse',
-    lat: 43.0481,
-    lng: -76.1474,
-    description: 'Central New York & gateway to the Adirondacks',
-  },
-  {
-    id: 'philadelphia',
-    name: 'Philadelphia & Eastern PA',
-    shortName: 'Philadelphia',
-    lat: 39.9526,
-    lng: -75.1652,
-    description: 'Historic Philly & Pocono Mountains region',
-  },
-  {
     id: 'nyc',
     name: 'New York City, NY',
     shortName: 'New York City',
     lat: 40.7128,
     lng: -74.0060,
-    description: 'Metro NYC, Hudson Valley & Catskills',
+    description: 'Metro NYC, Hudson Valley & Northeast',
+  },
+  {
+    id: 'austin',
+    name: 'Austin, TX',
+    shortName: 'Austin',
+    lat: 30.2672,
+    lng: -97.7431,
+    description: 'Texas Hill Country & Central Texas',
+  },
+  {
+    id: 'chicago',
+    name: 'Chicago, IL',
+    shortName: 'Chicago',
+    lat: 41.8781,
+    lng: -87.6298,
+    description: 'Lake Michigan & Midwest',
+  },
+  {
+    id: 'denver',
+    name: 'Denver, CO',
+    shortName: 'Denver',
+    lat: 39.7392,
+    lng: -104.9903,
+    description: 'Rocky Mountains & Front Range',
+  },
+  {
+    id: 'la',
+    name: 'Los Angeles, CA',
+    shortName: 'Los Angeles',
+    lat: 34.0522,
+    lng: -118.2437,
+    description: 'Southern California & Pacific Coast',
+  },
+  {
+    id: 'miami',
+    name: 'Miami, FL',
+    shortName: 'Miami',
+    lat: 25.7617,
+    lng: -80.1918,
+    description: 'South Florida & Florida Keys',
   },
 ];
 
@@ -372,7 +356,7 @@ export const BucketList: React.FC<BucketListProps> = ({
       const saved = localStorage.getItem('picturesofme_bucket_list_radius');
       if (saved !== null) return JSON.parse(saved);
     } catch {}
-    return 100;
+    return null;
   });
 
   const [showOriginSearch, setShowOriginSearch] = useState(false);
@@ -614,7 +598,7 @@ export const BucketList: React.FC<BucketListProps> = ({
         attributionControl: false,
         maxZoom: 19,
         scrollWheelZoom: false, // Prevents map from capturing mouse wheel and hijacking page scrolling
-      }).setView(NJ_COORDINATES, NJ_ZOOM);
+      }).setView(DEFAULT_MAP_COORDINATES, DEFAULT_MAP_ZOOM);
 
       L.control.zoom({ position: 'topright' }).addTo(map);
 
@@ -742,15 +726,11 @@ export const BucketList: React.FC<BucketListProps> = ({
     // Only auto-fit bounds when items list actually changes, NOT on every card selection!
     const currentHash = filteredItems.map((i) => i.id).join(',');
     if (currentHash !== prevItemsHashRef.current) {
-      const isInitialMount = prevItemsHashRef.current === '';
       prevItemsHashRef.current = currentHash;
-      if (isInitialMount) {
-        // Zoom in on New Jersey by default on initial page load
-        map.setView(NJ_COORDINATES, NJ_ZOOM);
-      } else if (bounds.isValid() && filteredItems.length > 0) {
+      if (bounds.isValid() && filteredItems.length > 0) {
         map.fitBounds(bounds, { padding: [40, 40], maxZoom: 13 });
       } else {
-        map.setView(NJ_COORDINATES, NJ_ZOOM);
+        map.setView(DEFAULT_MAP_COORDINATES, DEFAULT_MAP_ZOOM);
       }
     }
   }, [filteredItems, showRouteLoop]);
@@ -778,14 +758,18 @@ export const BucketList: React.FC<BucketListProps> = ({
     if (bounds.isValid() && filteredItems.length > 0) {
       mapInstanceRef.current.fitBounds(bounds, { padding: [45, 45], maxZoom: 13 });
     } else {
-      mapInstanceRef.current.setView(NJ_COORDINATES, NJ_ZOOM);
+      mapInstanceRef.current.setView(DEFAULT_MAP_COORDINATES, DEFAULT_MAP_ZOOM);
     }
   };
 
-  // Center and zoom in on New Jersey
-  const handleZoomToNJ = () => {
+  // Reset map to neutral overview (or custom hub if user set one)
+  const handleResetMapView = () => {
     if (!mapInstanceRef.current) return;
-    mapInstanceRef.current.flyTo(NJ_COORDINATES, NJ_ZOOM, { duration: 1.2 });
+    if (selectedOrigin.isCustom) {
+      mapInstanceRef.current.flyTo([selectedOrigin.lat, selectedOrigin.lng], 9, { duration: 1.2 });
+    } else {
+      mapInstanceRef.current.flyTo(DEFAULT_MAP_COORDINATES, DEFAULT_MAP_ZOOM, { duration: 1.2 });
+    }
   };
 
   // Fly to destination on map when card clicked
@@ -1966,12 +1950,12 @@ export const BucketList: React.FC<BucketListProps> = ({
 
                 <button
                   type="button"
-                  onClick={handleZoomToNJ}
+                  onClick={handleResetMapView}
                   className="bg-white/95 hover:bg-white text-stone-700 hover:text-rose-600 px-2.5 py-1.5 rounded-xl border border-stone-200 shadow-md text-[11px] font-bold flex items-center gap-1 transition-all active:scale-95 cursor-pointer backdrop-blur-md"
-                  title="Center and zoom in on New Jersey"
+                  title="Reset map view"
                 >
                   <MapPin className="w-3.5 h-3.5 text-rose-500" />
-                  <span>Zoom NJ 🏖️</span>
+                  <span>{selectedOrigin.isCustom ? selectedOrigin.shortName : 'Overview'}</span>
                 </button>
               </div>
 
