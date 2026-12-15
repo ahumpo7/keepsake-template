@@ -14,10 +14,11 @@ A cozy, interactive digital scrapbook, **Love Map**, **Date Night Cookbook**, **
 
 ## 🚀 Host Your Own in 5 Minutes (Free)
 
+[![Deploy with Vercel](https://vercel.com/button)](https://vercel.com/new/clone?repository-url=https%3A%2F%2Fgithub.com%2Fahumpo7%2Fkeepsake-template)
+
 ### 1. Deploy the Website (Vercel or Netlify)
-1. Push this folder to your own GitHub repository (or use a **Deploy with Vercel** button once published on GitHub).
-2. Import the repository into [Vercel](https://vercel.com) or [Netlify](https://netlify.com) (framework preset: **Vite**, build command: `npm run build`, output directory: `dist`).
-3. Open your new site URL — the **First-Time Setup Wizard** will greet you!
+1. Click **Deploy with Vercel** above (or import this repo into [Vercel](https://vercel.com) / [Netlify](https://netlify.com) with framework preset **Vite**, build command `npm run build`, output directory `dist`).
+2. Open your new site URL — the **First-Time Setup Wizard** will greet you!
 
 ### 2. Connect Free Cloud Sync (Optional, for Multi-Device Sync)
 1. Create a free project at [supabase.com](https://supabase.com).
