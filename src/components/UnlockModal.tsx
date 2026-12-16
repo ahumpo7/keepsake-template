@@ -6,13 +6,15 @@ import { useBodyScrollLock } from '../utils/scrollLock';
 interface UnlockModalProps {
   isOpen: boolean;
   onClose: () => void;
-  onUnlock: (passcode: string) => boolean;
+  onUnlock: (passcode: string) => boolean | Promise<boolean>;
+  isFullLock?: boolean;
 }
 
 export const UnlockModal: React.FC<UnlockModalProps> = ({
   isOpen,
   onClose,
   onUnlock,
+  isFullLock = false,
 }) => {
   useBodyScrollLock(isOpen);
 
@@ -33,12 +35,12 @@ export const UnlockModal: React.FC<UnlockModalProps> = ({
 
   if (!isOpen) return null;
 
-  const handleSubmit = (e: React.FormEvent) => {
+  const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
     if (lockoutTimer > 0) return;
     if (!passcode.trim()) return;
 
-    const success = onUnlock(passcode.trim());
+    const success = await onUnlock(passcode.trim());
     if (success) {
       setError(false);
       setFailedAttempts(0);
@@ -64,13 +66,15 @@ export const UnlockModal: React.FC<UnlockModalProps> = ({
     <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-stone-900/60 backdrop-blur-xs overscroll-contain animate-in fade-in duration-200">
       <div className="relative w-full max-w-sm bg-white rounded-3xl shadow-2xl border border-stone-200 overflow-hidden p-6 sm:p-7">
         
-        {/* Close Button */}
-        <button
-          onClick={onClose}
-          className="absolute top-4 right-4 p-2 text-stone-400 hover:text-stone-700 hover:bg-stone-100 rounded-full transition-colors cursor-pointer"
-        >
-          <X className="w-4 h-4" />
-        </button>
+        {/* Close Button (hidden when Private View Lock is active) */}
+        {!isFullLock && (
+          <button
+            onClick={onClose}
+            className="absolute top-4 right-4 p-2 text-stone-400 hover:text-stone-700 hover:bg-stone-100 rounded-full transition-colors cursor-pointer"
+          >
+            <X className="w-4 h-4" />
+          </button>
+        )}
 
         {/* Lock Icon Header */}
         <div className="text-center mb-5">
@@ -78,11 +82,13 @@ export const UnlockModal: React.FC<UnlockModalProps> = ({
             <Lock className="w-7 h-7" />
           </div>
           <h3 className="font-serif text-2xl font-bold text-stone-900 flex items-center justify-center gap-1.5">
-            <span>Couple Mode</span>
+            <span>{isFullLock ? 'Private Keepsake' : 'Couple Mode'}</span>
             <Heart className="w-5 h-5 text-rose-500 fill-rose-500" />
           </h3>
           <p className="text-xs text-stone-500 mt-1 max-w-xs mx-auto">
-            Enter your secret passcode to unlock editing and settings.
+            {isFullLock
+              ? 'This scrapbook is private. Enter your secret passphrase to view and edit.'
+              : 'Enter your secret passphrase to unlock editing and settings.'}
           </p>
         </div>
 
@@ -99,16 +105,16 @@ export const UnlockModal: React.FC<UnlockModalProps> = ({
                   setPasscode(e.target.value);
                   if (error) setError(false);
                 }}
-                placeholder="Enter passcode"
+                placeholder="Enter passphrase"
                 autoFocus
                 className={`w-full pl-10 pr-4 py-2.5 bg-stone-50 border ${
                   error ? 'border-red-400 ring-2 ring-red-100' : 'border-stone-200'
-                } rounded-xl text-center text-stone-900 placeholder:text-stone-400 font-mono text-base font-bold tracking-widest focus:outline-hidden focus:ring-2 focus:ring-rose-400 focus:bg-white transition-all`}
+                } rounded-xl text-center text-stone-900 placeholder:text-stone-400 font-mono text-base font-bold tracking-wider focus:outline-hidden focus:ring-2 focus:ring-rose-400 focus:bg-white transition-all`}
               />
             </div>
             {error && lockoutTimer === 0 && (
               <p className="text-[11px] font-bold text-red-500 text-center mt-1.5">
-                Incorrect passcode. Access denied.
+                Incorrect passphrase. Access denied.
               </p>
             )}
             {lockoutTimer > 0 && (
@@ -132,13 +138,15 @@ export const UnlockModal: React.FC<UnlockModalProps> = ({
               <Sparkles className="w-4 h-4" />
               <span>Unlock Access</span>
             </button>
-            <button
-              type="button"
-              onClick={onClose}
-              className="w-full py-2 bg-stone-100 hover:bg-stone-200 text-stone-600 font-semibold rounded-xl text-xs transition-colors cursor-pointer"
-            >
-              Cancel
-            </button>
+            {!isFullLock && (
+              <button
+                type="button"
+                onClick={onClose}
+                className="w-full py-2 bg-stone-100 hover:bg-stone-200 text-stone-600 font-semibold rounded-xl text-xs transition-colors cursor-pointer"
+              >
+                Cancel
+              </button>
+            )}
           </div>
         </form>
       </div>

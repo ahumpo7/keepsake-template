@@ -15,6 +15,7 @@ interface CorkboardDecorationsProps {
   cards?: CardBoundingBox[];
   showFairyLights?: boolean;
   isHolidayMode?: boolean;
+  coupleName?: string;
 }
 
 interface EphemeraItem {
@@ -253,7 +254,8 @@ function generateOpenSpaceEphemera(
   canvasWidth: number,
   canvasHeight: number,
   isMobile: boolean,
-  isHolidayMode: boolean = false
+  isHolidayMode: boolean = false,
+  coupleName?: string
 ): EphemeraItem[] {
   const holidayWideTemplates = isHolidayMode
     ? [
@@ -261,8 +263,8 @@ function generateOpenSpaceEphemera(
           type: 'holiday-gift-tag',
           w: isMobile ? 160 : 180,
           h: isMobile ? 84 : 92,
-          title: 'TO: STEPHANIE & ANDREW',
-          sub: 'Merry Christmas 2026 🎁',
+          title: `TO: ${(coupleName || 'US').toUpperCase()}`,
+          sub: `Merry Christmas ${new Date().getFullYear()} 🎁`,
         },
         {
           type: 'sticky-note',
@@ -542,6 +544,7 @@ export const CorkboardDecorations: React.FC<CorkboardDecorationsProps> = ({
   cards = [],
   showFairyLights = true,
   isHolidayMode = false,
+  coupleName,
 }) => {
   // Generate fairy light bulb nodes along the top width of the board
   const bulbCount = isMobile ? 12 : 22;
@@ -561,9 +564,9 @@ export const CorkboardDecorations: React.FC<CorkboardDecorationsProps> = ({
   // Combine peeking under-card ephemera AND open-space gravitating ephemera
   const allDecorations = useMemo(() => {
     const peekingItems = generatePeekingEphemera(cards, canvasWidth, canvasHeight, isMobile, isHolidayMode);
-    const openItems = generateOpenSpaceEphemera(cards, canvasWidth, canvasHeight, isMobile, isHolidayMode);
+    const openItems = generateOpenSpaceEphemera(cards, canvasWidth, canvasHeight, isMobile, isHolidayMode, coupleName);
     return [...peekingItems, ...openItems];
-  }, [cards, canvasWidth, canvasHeight, isMobile, isHolidayMode]);
+  }, [cards, canvasWidth, canvasHeight, isMobile, isHolidayMode, coupleName]);
 
   return (
     <div className="absolute inset-0 pointer-events-none select-none z-[2] overflow-visible">

@@ -579,12 +579,12 @@ export const DateWrappedModal: React.FC<DateWrappedModalProps> = ({
       ctx.fillStyle = '#94a3b8';
       ctx.font = 'bold 24px monospace';
       ctx.textAlign = 'center';
-      ctx.fillText(`KEEPSAKE CINEMA • STEPHANIE & ANDREW ❤️`, 540, 1780);
+      ctx.fillText(`KEEPSAKE CINEMA • ${partner1.toUpperCase()} & ${partner2.toUpperCase()} ❤️`, 540, 1780);
 
       setDownloadProgress(95);
 
       const link = document.createElement('a');
-      link.download = `date-movie-${partner1.toLowerCase()}-${partner2.toLowerCase()}-2026.png`;
+      link.download = `date-movie-${partner1.toLowerCase()}-${partner2.toLowerCase()}-${new Date().getFullYear()}.png`;
       link.href = canvas.toDataURL('image/png', 0.95);
       link.click();
 
@@ -907,7 +907,7 @@ export const DateWrappedModal: React.FC<DateWrappedModalProps> = ({
               {/* Bottom Subtle Bar */}
               <div className="flex items-center justify-between text-white/50 text-[10px] font-mono px-2 pt-2">
                 <span>The End</span>
-                <span className="text-rose-400 font-bold">Stephanie &amp; Andrew ❤️</span>
+                <span className="text-rose-400 font-bold">{partner1} &amp; {partner2} ❤️</span>
               </div>
             </motion.div>
           )}

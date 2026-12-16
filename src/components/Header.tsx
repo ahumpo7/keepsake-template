@@ -14,7 +14,6 @@ import {
   Lock, 
   Unlock, 
   Compass, 
-  Trophy,
   ChevronDown,
   Menu,
   X,
@@ -24,7 +23,7 @@ import {
 import type { CoupleSettings, AppTab } from '../types';
 import { getCouplePartners } from '../types';
 import { parseLocalDate } from '../utils/dateUtils';
-import { getHolidayCountdownText } from '../utils/yearTheme';
+import { getHolidayCountdownText, type BoardTheme } from '../utils/yearTheme';
 
 interface HeaderProps {
   settings: CoupleSettings;
@@ -39,7 +38,7 @@ interface HeaderProps {
   isUnlocked?: boolean;
   onOpenUnlockModal?: () => void;
   onLock?: () => void;
-  is80sTheme?: boolean;
+  activeTheme?: BoardTheme;
   isHolidayMode?: boolean;
 }
 
@@ -78,14 +77,6 @@ const NAV_ITEMS: NavItem[] = [
     primary: true,
   },
   {
-    id: 'recipes',
-    label: 'Recipe Box',
-    emoji: '🍳',
-    category: 'Activities',
-    description: 'Date night dishes, reels & grocery checklists',
-    primary: true,
-  },
-  {
     id: 'photobooth',
     label: 'Photo Booth',
     emoji: '📸',
@@ -99,14 +90,6 @@ const NAV_ITEMS: NavItem[] = [
     emoji: '🎲',
     category: 'Activities',
     description: 'Spin the wheel for spontaneous date ideas',
-    primary: false,
-  },
-  {
-    id: 'scavengerhunt',
-    label: 'Scavenger Hunt',
-    emoji: '🏆',
-    category: 'Activities',
-    description: 'Photo quests & playful couple challenges',
     primary: false,
   },
   {
@@ -132,9 +115,11 @@ export const Header: React.FC<HeaderProps> = ({
   isUnlocked = false,
   onOpenUnlockModal,
   onLock,
-  is80sTheme = false,
+  activeTheme,
   isHolidayMode = false,
 }) => {
+  const is80sTheme = activeTheme?.id === 'synthwave80s';
+  const isDarkTheme = activeTheme?.isDark ?? false;
   // Live days counter calculation
   const [daysCount, setDaysCount] = useState<number>(0);
   const [isDropdownOpen, setIsDropdownOpen] = useState(false);
@@ -196,9 +181,9 @@ export const Header: React.FC<HeaderProps> = ({
 
   return (
     <>
-      <header ref={headerRef} className={`sticky top-0 z-40 backdrop-blur-md shadow-xs ${is80sTheme ? 'theme-80s-header' : isHolidayMode ? 'bg-[#faf7f2]/95 border-b border-emerald-200/80' : 'bg-[#faf7f2]/95 border-b border-stone-200/80'}`}>
-        {/* Festive Christmas Garland Lights Strip (2026 Winter Mode) */}
-        {isHolidayMode && !is80sTheme && (
+      <header ref={headerRef} className={`sticky top-0 z-40 backdrop-blur-md shadow-xs ${activeTheme?.headerClass ? activeTheme.headerClass : isHolidayMode ? 'bg-[#faf7f2]/95 border-b border-emerald-200/80' : 'bg-[#faf7f2]/95 border-b border-stone-200/80'}`}>
+        {/* Festive Christmas Garland Lights Strip */}
+        {isHolidayMode && !isDarkTheme && (
           <div className="w-full h-2 bg-gradient-to-r from-emerald-800 via-green-900 to-emerald-800 flex items-center justify-around px-2 overflow-hidden">
             {Array.from({ length: 24 }).map((_, i) => {
               const colors = ['bg-red-400', 'bg-amber-300', 'bg-emerald-300', 'bg-sky-300', 'bg-pink-300'];
@@ -213,7 +198,7 @@ export const Header: React.FC<HeaderProps> = ({
         )}
         <div className="max-w-7xl mx-auto px-3 sm:px-6 lg:px-8">
           {/* Top Bar: Title, Live Status, Wrapped & Actions */}
-          <div className={`flex flex-row items-center justify-between py-2 sm:py-3 gap-2 border-b ${is80sTheme ? 'border-fuchsia-500/25' : 'border-stone-100'}`}>
+          <div className={`flex flex-row items-center justify-between py-2 sm:py-3 gap-2 border-b ${isDarkTheme ? 'border-white/15' : 'border-stone-100'}`}>
             <div className="flex items-center gap-2 sm:gap-3 min-w-0">
               <div className="relative group shrink-0">
                 <div className={`w-8 h-8 sm:w-11 sm:h-11 rounded-xl sm:rounded-2xl flex items-center justify-center text-white shadow-md transform group-hover:scale-105 transition-transform duration-300 ${
@@ -231,15 +216,22 @@ export const Header: React.FC<HeaderProps> = ({
 
               <div className="min-w-0">
                 <div className="flex items-center gap-1.5 sm:gap-2">
-                  <h1 className={`text-base sm:text-2xl font-bold tracking-tight flex items-center gap-1 truncate ${is80sTheme ? 'theme-80s-neon-title' : 'text-stone-900 font-serif'}`}>
+                  <h1 className={`text-base sm:text-2xl font-bold tracking-tight flex items-center gap-1 truncate ${activeTheme?.titleClass ? activeTheme.titleClass : isDarkTheme ? 'text-white font-serif' : 'text-stone-900 font-serif'}`}>
                     <span>{partner1}</span>
                     <Heart className={`w-3.5 h-3.5 sm:w-5 sm:h-5 animate-pulse shrink-0 ${is80sTheme ? 'text-fuchsia-400 fill-fuchsia-400' : 'text-rose-500 fill-rose-500'}`} />
                     <span>{partner2}</span>
                   </h1>
 
-                  {is80sTheme && (
-                    <span className="hidden md:inline-flex items-center px-2 py-0.5 rounded-full text-[10px] font-80s font-bold uppercase tracking-wider bg-cyan-500/20 text-cyan-300 border border-cyan-400/50">
-                      80s Edition
+                  {activeTheme && activeTheme.id !== 'classic' && (
+                    <span className={`hidden md:inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-[10px] font-bold uppercase tracking-wider border ${
+                      is80sTheme
+                        ? 'font-80s bg-cyan-500/20 text-cyan-300 border-cyan-400/50'
+                        : isDarkTheme
+                        ? 'bg-white/10 text-amber-200 border-white/25'
+                        : 'bg-white/80 text-stone-700 border-stone-300/80'
+                    }`}>
+                      <span>{activeTheme.emoji}</span>
+                      <span>{activeTheme.name}</span>
                     </span>
                   )}
 
@@ -274,17 +266,17 @@ export const Header: React.FC<HeaderProps> = ({
                     </button>
                   ) : null}
                 </div>
-                <p className={`text-[11px] sm:text-xs flex items-center gap-1 sm:gap-1.5 mt-0.5 truncate ${is80sTheme ? 'text-slate-300' : 'text-stone-500'}`}>
+                <p className={`text-[11px] sm:text-xs flex items-center gap-1 sm:gap-1.5 mt-0.5 truncate ${isDarkTheme ? 'text-slate-300' : 'text-stone-500'}`}>
                   <span className={`font-bold px-1.5 sm:px-2 py-0.5 rounded-full text-[10px] sm:text-[11px] border inline-flex items-center gap-1 shrink-0 ${
-                    is80sTheme
-                      ? 'bg-fuchsia-500/20 text-fuchsia-300 border-fuchsia-400/40'
+                    isDarkTheme
+                      ? 'bg-white/10 text-amber-200 border-white/20'
                       : 'bg-rose-50 text-rose-700 border-rose-200/60'
                   }`}>
-                    <Clock className={`w-2.5 h-2.5 sm:w-3 sm:h-3 ${is80sTheme ? 'text-cyan-300' : 'text-rose-500'}`} />
+                    <Clock className={`w-2.5 h-2.5 sm:w-3 sm:h-3 ${isDarkTheme ? 'text-cyan-300' : 'text-rose-500'}`} />
                     Day {daysCount}
                   </span>
                   <span className="hidden sm:inline">•</span>
-                  <span className={`hidden sm:inline font-handwriting text-base font-semibold ${is80sTheme ? 'text-cyan-300' : 'text-rose-600'}`}>our moments &amp; memories</span>
+                  <span className={`hidden sm:inline font-handwriting text-base font-semibold ${isDarkTheme ? 'text-cyan-200' : 'text-rose-600'}`}>our moments &amp; memories</span>
                   <span>•</span>
                   <span className="font-medium shrink-0">{memoriesCount} dates logged</span>
                 </p>
@@ -370,8 +362,8 @@ export const Header: React.FC<HeaderProps> = ({
                       ? is80sTheme
                         ? 'bg-gradient-to-r from-fuchsia-600 to-pink-500 text-white shadow-md shadow-fuchsia-500/40 ring-1 ring-cyan-300/60 scale-100'
                         : 'bg-rose-500 text-white shadow-xs scale-100'
-                      : is80sTheme
-                      ? 'text-slate-200 hover:text-cyan-300 hover:bg-white/10'
+                      : isDarkTheme
+                      ? 'text-slate-200 hover:text-white hover:bg-white/10'
                       : 'text-stone-700 hover:text-stone-900 hover:bg-stone-100'
                   }`}
                 >
@@ -395,8 +387,8 @@ export const Header: React.FC<HeaderProps> = ({
                         : 'bg-rose-500 text-white border-rose-500 shadow-xs'
                       : isDropdownOpen
                       ? 'bg-stone-200 text-stone-900 border-stone-300'
-                      : is80sTheme
-                      ? 'bg-white/10 hover:bg-white/15 text-cyan-200 border-cyan-400/40'
+                      : isDarkTheme
+                      ? 'bg-white/10 hover:bg-white/15 text-slate-200 border-white/25'
                       : 'bg-white/80 hover:bg-stone-100 text-stone-700 border-stone-200'
                   }`}
                 >
@@ -511,7 +503,7 @@ export const Header: React.FC<HeaderProps> = ({
 
       {/* ================= MOBILE BOTTOM NAVIGATION BAR (FIXED DOCK) ================= */}
       <div className={`sm:hidden fixed bottom-0 left-0 right-0 z-40 backdrop-blur-md shadow-lg px-2 py-1.5 flex items-center justify-around safe-area-bottom ${
-        is80sTheme ? 'theme-80s-mobile-dock' : 'bg-white/95 border-t border-stone-200/90'
+        activeTheme?.mobileDockClass ? activeTheme.mobileDockClass : 'bg-white/95 border-t border-stone-200/90'
       }`}>
         {primaryItems.map((item) => (
           <button
@@ -519,10 +511,10 @@ export const Header: React.FC<HeaderProps> = ({
             onClick={() => handleSelectTab(item.id)}
             className={`flex flex-col items-center justify-center py-1 px-1.5 rounded-xl transition-all ${
               activeTab === item.id
-                ? is80sTheme
+                ? isDarkTheme
                   ? 'text-cyan-300 font-bold scale-105'
                   : 'text-rose-600 font-bold scale-105'
-                : is80sTheme
+                : isDarkTheme
                 ? 'text-slate-300 hover:text-white font-medium'
                 : 'text-stone-500 hover:text-stone-800 font-medium'
             }`}
@@ -537,10 +529,10 @@ export const Header: React.FC<HeaderProps> = ({
           onClick={() => setIsMobileDrawerOpen(true)}
           className={`flex flex-col items-center justify-center py-1 px-1.5 rounded-xl transition-all ${
             isSecondaryActive
-              ? is80sTheme
+              ? isDarkTheme
                 ? 'text-cyan-300 font-bold scale-105'
                 : 'text-rose-600 font-bold scale-105'
-              : is80sTheme
+              : isDarkTheme
               ? 'text-slate-300 hover:text-white font-medium'
               : 'text-stone-500 hover:text-stone-800 font-medium'
           }`}

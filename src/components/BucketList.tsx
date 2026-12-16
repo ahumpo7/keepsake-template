@@ -1918,7 +1918,7 @@ export const BucketList: React.FC<BucketListProps> = ({
           <div className="w-full h-full min-h-[380px] rounded-3xl overflow-hidden border-2 border-stone-200 shadow-md relative bg-stone-100 isolate">
             <div ref={mapContainerRef} className="w-full h-full min-h-[380px]" />
 
-            {/* Map Top Floating Controls: Fit All, Zoom NJ & Dynamic Size Switcher */}
+            {/* Map Top Floating Controls: Fit All & Dynamic Size Switcher */}
             <div className="absolute top-3 left-3 right-3 z-30 flex items-center justify-between gap-1.5 pointer-events-none">
               <div className="flex items-center gap-1.5 pointer-events-auto">
                 {layoutMode === 'map' && (

@@ -1,8 +1,10 @@
 import React, { useState } from 'react';
-import { Heart, Sparkles, Cloud, Check, Copy, ArrowRight, Lock, Calendar, Users } from 'lucide-react';
-import type { CoupleSettings } from '../types';
+import { Heart, Sparkles, Cloud, Check, Copy, ArrowRight, Lock, Calendar, Users, Palette } from 'lucide-react';
+import type { BoardThemeId, CoupleSettings } from '../types';
 import { testCloudConnection } from '../services/cloudSync';
 import { useBodyScrollLock } from '../utils/scrollLock';
+import { BOARD_THEMES, getEasternYear } from '../utils/yearTheme';
+import { hashPasscode, MIN_PASSPHRASE_LENGTH } from '../utils/passcode';
 
 interface OnboardingModalProps {
   isOpen: boolean;
@@ -31,16 +33,29 @@ export const OnboardingModal: React.FC<OnboardingModalProps> = ({
 }) => {
   useBodyScrollLock(isOpen);
 
-  const [step, setStep] = useState<1 | 2>(1);
+  const nextYear = getEasternYear() + 1;
+  const [step, setStep] = useState<1 | 2 | 3>(1);
   const [userName1, setUserName1] = useState('');
   const [userName2, setUserName2] = useState('');
   const [startDate, setStartDate] = useState(settings.startDate);
-  const [passcode, setPasscode] = useState(settings.passcode || '1234');
+  const [passcode, setPasscode] = useState('');
+  const [passcodeError, setPasscodeError] = useState('');
+  const [requirePasscodeToView, setRequirePasscodeToView] = useState(
+    Boolean(settings.requirePasscodeToView)
+  );
+  const [upcomingTheme, setUpcomingTheme] = useState<BoardThemeId>(
+    settings.yearlyThemes?.[nextYear] || 'classic'
+  );
   const [supabaseUrl, setSupabaseUrl] = useState(settings.supabaseUrl || '');
   const [supabaseAnonKey, setSupabaseAnonKey] = useState(settings.supabaseAnonKey || '');
   const [testStatus, setTestStatus] = useState<{ ok: boolean; msg: string } | null>(null);
   const [isTesting, setIsTesting] = useState(false);
   const [copiedSql, setCopiedSql] = useState(false);
+  const [cloudError, setCloudError] = useState('');
+
+  const hasEnvCloud = Boolean(
+    import.meta.env.VITE_SUPABASE_URL && import.meta.env.VITE_SUPABASE_ANON_KEY
+  );
 
   if (!isOpen) return null;
 
@@ -58,18 +73,49 @@ export const OnboardingModal: React.FC<OnboardingModalProps> = ({
     setIsTesting(false);
   };
 
-  const handleFinish = () => {
+  const handleFinish = async () => {
+    const cleanUrl = supabaseUrl.trim();
+    const cleanKey = supabaseAnonKey.trim();
+
+    if (!hasEnvCloud) {
+      if (!cleanUrl.startsWith('http') || cleanKey.length < 10) {
+        setCloudError('Please enter your Supabase Project URL and Anon Key to continue.');
+        return;
+      }
+      if (!testStatus?.ok) {
+        setIsTesting(true);
+        setCloudError('');
+        const res = await testCloudConnection(cleanUrl, cleanKey);
+        setTestStatus({ ok: res.success, msg: res.message });
+        setIsTesting(false);
+        if (!res.success) {
+          setCloudError(res.message);
+          return;
+        }
+      }
+    }
+
     const p1 = userName1.trim() || 'Partner 1';
     const p2 = userName2.trim() || 'Partner 2';
+    const rawPass = passcode.trim();
+    const hashed = rawPass.length >= MIN_PASSPHRASE_LENGTH ? await hashPasscode(rawPass) : settings.passcodeHash;
+
     onComplete({
       ...settings,
       userName1: p1,
       userName2: p2,
       customTitle: `${p1} & ${p2}’s Keepsake`,
       startDate,
-      passcode: passcode.trim() || '1234',
-      supabaseUrl: supabaseUrl.trim(),
-      supabaseAnonKey: supabaseAnonKey.trim(),
+      passcode: hashed ? undefined : settings.passcode || '1234',
+      passcodeHash: hashed,
+      requirePasscodeToView,
+      setupCompleted: true,
+      yearlyThemes: {
+        ...(settings.yearlyThemes || {}),
+        [nextYear]: upcomingTheme,
+      },
+      supabaseUrl: cleanUrl,
+      supabaseAnonKey: cleanKey,
     });
   };
 
@@ -79,7 +125,7 @@ export const OnboardingModal: React.FC<OnboardingModalProps> = ({
         <div className="flex items-center justify-between mb-4">
           <span className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-rose-100 text-rose-700 text-xs font-bold">
             <Sparkles className="w-3.5 h-3.5" />
-            <span>Welcome • Step {step} of 2</span>
+            <span>Welcome • Step {step} of 3</span>
           </span>
           <button
             type="button"
@@ -148,25 +194,114 @@ export const OnboardingModal: React.FC<OnboardingModalProps> = ({
               <div>
                 <label className="block text-xs font-bold text-stone-700 mb-1 flex items-center gap-1">
                   <Lock className="w-3.5 h-3.5 text-rose-500" />
-                  <span>Editor Passcode</span>
+                  <span>Secret Passphrase (8+ chars)</span>
                 </label>
                 <input
-                  type="text"
-                  placeholder="e.g. 1234"
+                  type="password"
+                  placeholder="Create a secret passphrase"
                   value={passcode}
-                  onChange={(e) => setPasscode(e.target.value)}
+                  onChange={(e) => {
+                    setPasscode(e.target.value);
+                    if (passcodeError) setPasscodeError('');
+                  }}
                   className="w-full px-3 py-2 text-sm bg-white border border-stone-200 rounded-xl focus:outline-hidden focus:ring-2 focus:ring-rose-400 font-mono font-bold"
                 />
+                {passcodeError && (
+                  <p className="text-[11px] font-bold text-red-600 mt-1">{passcodeError}</p>
+                )}
               </div>
             </div>
+
+            <label className="flex items-start gap-2.5 p-3 rounded-2xl bg-white border border-stone-200 cursor-pointer">
+              <input
+                type="checkbox"
+                checked={requirePasscodeToView}
+                onChange={(e) => setRequirePasscodeToView(e.target.checked)}
+                className="mt-0.5 accent-rose-500"
+              />
+              <div>
+                <span className="text-xs font-bold text-stone-800 block">
+                  Private Mode (Require passphrase to view)
+                </span>
+                <span className="text-[11px] text-stone-500">
+                  Hides all photos and notes behind the lock screen until unlocked.
+                </span>
+              </div>
+            </label>
 
             <div className="pt-2 flex justify-end">
               <button
                 type="button"
-                onClick={() => setStep(2)}
+                onClick={() => {
+                  const trimmed = passcode.trim();
+                  if (trimmed.length < MIN_PASSPHRASE_LENGTH) {
+                    setPasscodeError(`Please enter at least ${MIN_PASSPHRASE_LENGTH} characters.`);
+                    return;
+                  }
+                  setStep(2);
+                }}
                 className="inline-flex items-center gap-2 px-5 py-2.5 rounded-xl bg-gradient-to-r from-rose-500 to-pink-500 hover:from-rose-600 hover:to-pink-600 text-white font-bold text-sm shadow-md cursor-pointer"
               >
-                <span>Next: Cloud Sync (Optional)</span>
+                <span>Next: {nextYear} Theme</span>
+                <ArrowRight className="w-4 h-4" />
+              </button>
+            </div>
+          </div>
+        ) : step === 2 ? (
+          <div className="space-y-4">
+            <div>
+              <h2 className="font-serif text-xl sm:text-2xl font-bold text-stone-900 flex items-center gap-2">
+                <Palette className="w-5 h-5 text-rose-500" />
+                <span>Pick Your {nextYear} Theme</span>
+              </h2>
+              <p className="text-xs text-stone-600 mt-1 leading-relaxed">
+                Which theme would you prefer when <strong>{nextYear}</strong> arrives? You can switch themes or schedule future years anytime in <strong>Settings</strong>.
+              </p>
+            </div>
+
+            <div className="grid grid-cols-1 sm:grid-cols-2 gap-2 max-h-72 overflow-y-auto pr-1">
+              {BOARD_THEMES.map((theme) => {
+                const isSelected = upcomingTheme === theme.id;
+                return (
+                  <button
+                    key={theme.id}
+                    type="button"
+                    onClick={() => setUpcomingTheme(theme.id)}
+                    className={`p-2.5 rounded-2xl border text-left transition-all cursor-pointer flex items-center gap-2.5 ${
+                      isSelected
+                        ? 'bg-rose-50 border-rose-400 ring-2 ring-rose-300/60 shadow-xs'
+                        : 'bg-white border-stone-200 hover:border-stone-300'
+                    }`}
+                  >
+                    <span
+                      className="w-9 h-9 rounded-xl shrink-0 border border-black/10 flex items-center justify-center text-base shadow-2xs"
+                      style={{ background: theme.previewGradient }}
+                    >
+                      {theme.emoji}
+                    </span>
+                    <div className="min-w-0 flex-1">
+                      <div className="text-xs font-bold text-stone-900 truncate">{theme.name}</div>
+                      <div className="text-[10px] text-stone-500 line-clamp-1">{theme.description}</div>
+                    </div>
+                  </button>
+                );
+              })}
+            </div>
+
+            <div className="pt-2 flex items-center justify-between gap-2 border-t border-stone-200">
+              <button
+                type="button"
+                onClick={() => setStep(1)}
+                className="px-4 py-2 rounded-xl bg-stone-100 hover:bg-stone-200 text-stone-700 text-xs font-bold cursor-pointer"
+              >
+                ← Back
+              </button>
+              <button
+                type="button"
+                onClick={() => setStep(3)}
+                className="inline-flex items-center gap-2 px-5 py-2.5 rounded-xl bg-gradient-to-r from-rose-500 to-pink-500 hover:from-rose-600 hover:to-pink-600 text-white font-bold text-sm shadow-md cursor-pointer"
+              >
+                <span>Next: Connect Supabase</span>
                 <ArrowRight className="w-4 h-4" />
               </button>
             </div>
@@ -176,13 +311,20 @@ export const OnboardingModal: React.FC<OnboardingModalProps> = ({
             <div>
               <h2 className="font-serif text-xl sm:text-2xl font-bold text-stone-900 flex items-center gap-2">
                 <Cloud className="w-5 h-5 text-emerald-600" />
-                <span>Connect Live Cloud Sync (Optional)</span>
+                <span>Connect Supabase (Required)</span>
               </h2>
               <p className="text-xs text-stone-600 mt-1 leading-relaxed">
-                Paste your free <strong>Supabase</strong> URL and Anon Key so both of your phones sync in real time. You can also skip this and connect it later in <strong>Settings</strong>.
+                Create a free project at <a href="https://supabase.com" target="_blank" rel="noopener noreferrer" className="text-emerald-700 underline font-semibold">supabase.com</a> and paste your Project URL and Anon Key so both partners stay synced in real time.
               </p>
             </div>
 
+            {hasEnvCloud ? (
+              <div className="p-3.5 rounded-2xl bg-emerald-50 border border-emerald-200 text-xs font-bold text-emerald-800 flex items-center gap-2">
+                <Check className="w-4 h-4 text-emerald-600 shrink-0" />
+                <span>Supabase is already pre-configured via environment variables!</span>
+              </div>
+            ) : (
+            <>
             <div className="p-3 rounded-2xl bg-emerald-50/70 border border-emerald-200 flex items-center justify-between gap-2">
               <span className="text-[11px] font-bold text-emerald-900">
                 1. Run the SQL setup in your Supabase SQL Editor:
@@ -202,17 +344,31 @@ export const OnboardingModal: React.FC<OnboardingModalProps> = ({
                 type="text"
                 placeholder="Supabase Project URL (https://xxxxx.supabase.co)"
                 value={supabaseUrl}
-                onChange={(e) => setSupabaseUrl(e.target.value)}
+                onChange={(e) => {
+                  setSupabaseUrl(e.target.value);
+                  setTestStatus(null);
+                  if (cloudError) setCloudError('');
+                }}
                 className="w-full px-3 py-2 text-xs bg-white border border-stone-200 rounded-xl focus:outline-hidden focus:ring-2 focus:ring-rose-400 font-mono"
               />
               <input
                 type="text"
                 placeholder="Supabase Anon / Publishable Key"
                 value={supabaseAnonKey}
-                onChange={(e) => setSupabaseAnonKey(e.target.value)}
+                onChange={(e) => {
+                  setSupabaseAnonKey(e.target.value);
+                  setTestStatus(null);
+                  if (cloudError) setCloudError('');
+                }}
                 className="w-full px-3 py-2 text-xs bg-white border border-stone-200 rounded-xl focus:outline-hidden focus:ring-2 focus:ring-rose-400 font-mono"
               />
             </div>
+
+            {cloudError && (
+              <p className="text-[11px] font-bold text-red-600">{cloudError}</p>
+            )}
+            </>
+            )}
 
             {supabaseUrl.trim() && supabaseAnonKey.trim() && (
               <div className="flex items-center justify-between gap-2">
@@ -235,7 +391,7 @@ export const OnboardingModal: React.FC<OnboardingModalProps> = ({
             <div className="pt-2 flex items-center justify-between gap-2 border-t border-stone-200">
               <button
                 type="button"
-                onClick={() => setStep(1)}
+                onClick={() => setStep(2)}
                 className="px-4 py-2 rounded-xl bg-stone-100 hover:bg-stone-200 text-stone-700 text-xs font-bold cursor-pointer"
               >
                 ← Back

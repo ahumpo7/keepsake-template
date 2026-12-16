@@ -309,6 +309,254 @@ body.theme-80s main > div > div > div > p {
   color: #cbd5e1;
 }
 
+/* ==================== CUSTOM BOARD THEMES (90s -> SAKURA) ==================== */
+.theme-themed-header {
+  background: var(--theme-header-bg) !important;
+  border-bottom: 1px solid var(--theme-border) !important;
+  box-shadow: 0 4px 20px var(--theme-shadow, rgba(0, 0, 0, 0.06)) !important;
+}
+.theme-themed-footer {
+  background: var(--theme-footer-bg) !important;
+  border-top: 1px solid var(--theme-border) !important;
+  color: var(--theme-muted) !important;
+}
+.theme-themed-mobile-dock {
+  background: var(--theme-footer-bg) !important;
+  border-top: 1px solid var(--theme-border) !important;
+}
+.theme-themed-board {
+  background-color: var(--theme-board-bg) !important;
+  background-image: var(--theme-board-pattern, none) !important;
+  background-size: var(--theme-board-size, auto) !important;
+  border-color: var(--theme-border) !important;
+  box-shadow: inset 0 0 50px var(--theme-shadow, rgba(0, 0, 0, 0.05)) !important;
+}
+
+/* Dark custom themes: keep section headings readable */
+body.theme-starry main > div > div > h1,
+body.theme-starry main > div > div > h2,
+body.theme-starry main > div > div > div > h1,
+body.theme-starry main > div > div > div > h2,
+body.theme-noir main > div > div > h1,
+body.theme-noir main > div > div > h2,
+body.theme-noir main > div > div > div > h1,
+body.theme-noir main > div > div > div > h2,
+body.theme-artdeco main > div > div > h1,
+body.theme-artdeco main > div > div > h2,
+body.theme-artdeco main > div > div > div > h1,
+body.theme-artdeco main > div > div > div > h2 {
+  color: #f8fafc;
+}
+body.theme-starry main > div > div > p,
+body.theme-starry main > div > div > div > p,
+body.theme-noir main > div > div > p,
+body.theme-noir main > div > div > div > p,
+body.theme-artdeco main > div > div > p,
+body.theme-artdeco main > div > div > div > p {
+  color: #cbd5e1;
+}
+
+/* 2. 90s Nostalgia */
+body.theme-90s {
+  background-color: #ecfeff;
+  --theme-header-bg: rgba(236, 254, 255, 0.94);
+  --theme-footer-bg: rgba(245, 243, 255, 0.94);
+  --theme-border: rgba(45, 212, 191, 0.45);
+  --theme-shadow: rgba(168, 85, 247, 0.12);
+  --theme-muted: #475569;
+  --theme-board-bg: #f0fdfa;
+  --theme-board-pattern: radial-gradient(circle at 20px 20px, rgba(168, 85, 247, 0.14) 2px, transparent 0),
+    radial-gradient(circle at 55px 55px, rgba(20, 184, 166, 0.16) 2px, transparent 0);
+  --theme-board-size: 72px 72px;
+}
+body.theme-90s::before {
+  background-color: #ecfeff;
+  background-image:
+    radial-gradient(circle at 15% 15%, rgba(45, 212, 191, 0.18) 0%, transparent 45%),
+    radial-gradient(circle at 85% 25%, rgba(168, 85, 247, 0.14) 0%, transparent 45%);
+}
+.theme-90s-title {
+  background: linear-gradient(90deg, #0d9488 0%, #9333ea 100%);
+  -webkit-background-clip: text;
+  background-clip: text;
+  color: transparent;
+}
+
+/* 3. Starry Night */
+body.theme-starry {
+  background-color: #090d24;
+  color: #f8fafc;
+  --theme-header-bg: rgba(11, 16, 44, 0.95);
+  --theme-footer-bg: rgba(11, 16, 44, 0.94);
+  --theme-border: rgba(251, 191, 36, 0.32);
+  --theme-shadow: rgba(251, 191, 36, 0.12);
+  --theme-muted: #cbd5e1;
+  --theme-board-bg: #0f173a;
+  --theme-board-pattern: radial-gradient(1.5px 1.5px at 24px 36px, rgba(254, 243, 199, 0.55) 50%, transparent 100%),
+    radial-gradient(1px 1px at 80px 18px, rgba(191, 219, 254, 0.45) 50%, transparent 100%),
+    radial-gradient(2px 2px at 130px 90px, rgba(251, 191, 36, 0.4) 50%, transparent 100%);
+  --theme-board-size: 160px 140px;
+}
+body.theme-starry::before {
+  background-color: #090d24;
+  background-image:
+    radial-gradient(circle at 25% 15%, rgba(99, 102, 241, 0.22) 0%, transparent 50%),
+    radial-gradient(circle at 80% 70%, rgba(251, 191, 36, 0.1) 0%, transparent 45%);
+}
+.theme-starry-title {
+  background: linear-gradient(90deg, #fde68a 0%, #ffffff 55%, #93c5fd 100%);
+  -webkit-background-clip: text;
+  background-clip: text;
+  color: transparent;
+}
+
+/* 4. Botanical Garden */
+body.theme-botanical {
+  background-color: #f2f7f2;
+  --theme-header-bg: rgba(242, 247, 242, 0.95);
+  --theme-footer-bg: rgba(235, 244, 235, 0.95);
+  --theme-border: rgba(101, 163, 118, 0.38);
+  --theme-shadow: rgba(21, 128, 61, 0.08);
+  --theme-muted: #3f624c;
+  --theme-board-bg: #e8f1e8;
+  --theme-board-pattern: radial-gradient(circle at 50% 0%, rgba(134, 239, 172, 0.18), transparent 60%);
+}
+body.theme-botanical::before {
+  background-color: #f2f7f2;
+  background-image: radial-gradient(circle at 80% 10%, rgba(134, 239, 172, 0.2) 0%, transparent 45%);
+}
+.theme-botanical-title {
+  color: #14532d;
+}
+
+/* 5. Cozy Autumn */
+body.theme-autumn {
+  background-color: #fef7ed;
+  --theme-header-bg: rgba(254, 247, 237, 0.95);
+  --theme-footer-bg: rgba(254, 243, 226, 0.95);
+  --theme-border: rgba(217, 119, 6, 0.32);
+  --theme-shadow: rgba(180, 83, 9, 0.09);
+  --theme-muted: #78350f;
+  --theme-board-bg: #fdf0dd;
+  --theme-board-pattern: radial-gradient(circle at 20% 20%, rgba(245, 158, 11, 0.14), transparent 55%);
+}
+body.theme-autumn::before {
+  background-color: #fef7ed;
+  background-image: radial-gradient(circle at 15% 20%, rgba(251, 146, 60, 0.16) 0%, transparent 45%);
+}
+.theme-autumn-title {
+  color: #9a3412;
+}
+
+/* 6. Coastal Summer */
+body.theme-coastal {
+  background-color: #f0f9ff;
+  --theme-header-bg: rgba(240, 249, 255, 0.95);
+  --theme-footer-bg: rgba(224, 242, 254, 0.95);
+  --theme-border: rgba(56, 189, 248, 0.4);
+  --theme-shadow: rgba(2, 132, 199, 0.09);
+  --theme-muted: #075985;
+  --theme-board-bg: #e6f4fe;
+  --theme-board-pattern: linear-gradient(135deg, rgba(254, 240, 138, 0.18) 0%, rgba(56, 189, 248, 0.12) 100%);
+}
+body.theme-coastal::before {
+  background-color: #f0f9ff;
+  background-image: radial-gradient(circle at 85% 15%, rgba(56, 189, 248, 0.18) 0%, transparent 45%);
+}
+.theme-coastal-title {
+  color: #0369a1;
+}
+
+/* 7. Pastel Dream */
+body.theme-pastel {
+  background-color: #fdf4ff;
+  --theme-header-bg: rgba(253, 244, 255, 0.95);
+  --theme-footer-bg: rgba(250, 232, 255, 0.94);
+  --theme-border: rgba(217, 70, 239, 0.25);
+  --theme-shadow: rgba(192, 38, 211, 0.08);
+  --theme-muted: #701a75;
+  --theme-board-bg: #faeefd;
+  --theme-board-pattern: radial-gradient(circle at 25% 25%, rgba(245, 208, 254, 0.45), transparent 55%),
+    radial-gradient(circle at 75% 75%, rgba(186, 230, 253, 0.4), transparent 55%);
+}
+body.theme-pastel::before {
+  background-color: #fdf4ff;
+  background-image:
+    radial-gradient(circle at 20% 20%, rgba(240, 171, 252, 0.22) 0%, transparent 45%),
+    radial-gradient(circle at 80% 30%, rgba(125, 211, 252, 0.18) 0%, transparent 45%);
+}
+.theme-pastel-title {
+  background: linear-gradient(90deg, #a21caf 0%, #0284c7 100%);
+  -webkit-background-clip: text;
+  background-clip: text;
+  color: transparent;
+}
+
+/* 8. Midnight Noir */
+body.theme-noir {
+  background-color: #0f1115;
+  color: #f4f4f5;
+  --theme-header-bg: rgba(18, 20, 26, 0.95);
+  --theme-footer-bg: rgba(18, 20, 26, 0.95);
+  --theme-border: rgba(255, 255, 255, 0.14);
+  --theme-shadow: rgba(0, 0, 0, 0.4);
+  --theme-muted: #a1a1aa;
+  --theme-board-bg: #18181b;
+  --theme-board-pattern: radial-gradient(circle at 50% 0%, rgba(255, 255, 255, 0.06), transparent 60%);
+}
+body.theme-noir::before {
+  background-color: #0f1115;
+  background-image: radial-gradient(circle at 50% 0%, rgba(255, 255, 255, 0.05) 0%, transparent 50%);
+}
+.theme-noir-title {
+  color: #fafafa;
+}
+
+/* 9. Art Deco Gold */
+body.theme-artdeco {
+  background-color: #04241c;
+  color: #f8fafc;
+  --theme-header-bg: rgba(4, 36, 28, 0.96);
+  --theme-footer-bg: rgba(4, 36, 28, 0.95);
+  --theme-border: rgba(234, 179, 8, 0.42);
+  --theme-shadow: rgba(234, 179, 8, 0.14);
+  --theme-muted: #fde68a;
+  --theme-board-bg: #063327;
+  --theme-board-pattern: linear-gradient(30deg, rgba(234, 179, 8, 0.07) 12%, transparent 12.5%, transparent 87%, rgba(234, 179, 8, 0.07) 87.5%),
+    linear-gradient(150deg, rgba(234, 179, 8, 0.07) 12%, transparent 12.5%, transparent 87%, rgba(234, 179, 8, 0.07) 87.5%);
+  --theme-board-size: 48px 84px;
+}
+body.theme-artdeco::before {
+  background-color: #04241c;
+  background-image: radial-gradient(circle at 50% 10%, rgba(234, 179, 8, 0.14) 0%, transparent 50%);
+}
+.theme-artdeco-title {
+  background: linear-gradient(90deg, #fde047 0%, #fef9c3 50%, #eab308 100%);
+  -webkit-background-clip: text;
+  background-clip: text;
+  color: transparent;
+}
+
+/* 10. Cherry Blossom */
+body.theme-sakura {
+  background-color: #fff5f7;
+  --theme-header-bg: rgba(255, 245, 247, 0.95);
+  --theme-footer-bg: rgba(253, 242, 248, 0.95);
+  --theme-border: rgba(244, 114, 182, 0.35);
+  --theme-shadow: rgba(219, 39, 119, 0.08);
+  --theme-muted: #9d174d;
+  --theme-board-bg: #fceef3;
+  --theme-board-pattern: radial-gradient(circle at 18% 22%, rgba(244, 114, 182, 0.16), transparent 45%),
+    radial-gradient(circle at 82% 78%, rgba(251, 207, 232, 0.4), transparent 45%);
+}
+body.theme-sakura::before {
+  background-color: #fff5f7;
+  background-image: radial-gradient(circle at 80% 15%, rgba(244, 114, 182, 0.18) 0%, transparent 45%);
+}
+.theme-sakura-title {
+  color: #9d174d;
+}
+
 /* ==================== 2026 WINTER / HOLIDAY SNOWFALL ==================== */
 @keyframes holidaySnowfall {
   0% {

@@ -149,12 +149,25 @@ export const ScratchCard: React.FC<ScratchCardProps> = ({
     };
   }, [isRevealed, memory.id]);
 
+  const secretText = memory.secretNote || 'I love every single second I get to spend with you.';
+  const noteSizeClass =
+    secretText.length > 160
+      ? 'text-lg sm:text-xl'
+      : secretText.length > 80
+      ? 'text-xl sm:text-2xl'
+      : 'text-2xl sm:text-3xl';
+
   return (
-    <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/60 backdrop-blur-sm overscroll-contain animate-fade-in">
-      <div className="relative w-full max-w-md bg-[#faf7f2] rounded-3xl p-6 sm:p-8 shadow-2xl border-4 border-rose-200">
+    <div
+      className="fixed inset-0 z-[100001] flex items-center justify-center p-4 bg-black/60 backdrop-blur-sm overscroll-contain animate-fade-in overflow-y-auto"
+      onClick={(e) => {
+        if (e.target === e.currentTarget) onClose();
+      }}
+    >
+      <div className="relative w-full max-w-md bg-[#faf7f2] rounded-3xl p-6 sm:p-8 shadow-2xl border-4 border-rose-200 my-auto">
         <button
           onClick={onClose}
-          className="absolute top-4 right-4 p-2 rounded-full text-stone-400 hover:text-stone-700 hover:bg-stone-100 transition-colors"
+          className="absolute top-4 right-4 p-2 rounded-full text-stone-400 hover:text-stone-700 hover:bg-stone-100 transition-colors cursor-pointer"
         >
           <X className="w-5 h-5" />
         </button>
@@ -172,14 +185,18 @@ export const ScratchCard: React.FC<ScratchCardProps> = ({
         </div>
 
         {/* Scratch Area */}
-        <div className="relative w-full h-64 rounded-2xl overflow-hidden border-2 border-dashed border-rose-300 bg-white shadow-inner flex items-center justify-center p-6 text-center select-none">
+        <div
+          className={`relative w-full min-h-64 max-h-[55vh] rounded-2xl border-2 border-dashed border-rose-300 bg-white shadow-inner flex p-5 sm:p-6 text-center select-none ${
+            isRevealed ? 'overflow-y-auto overscroll-contain' : 'overflow-hidden'
+          }`}
+        >
           {/* Hidden Message Underneath */}
-          <div className="w-full h-full flex flex-col items-center justify-center">
-            <Sparkles className="w-8 h-8 text-amber-500 mb-2 animate-bounce" />
-            <p className="font-handwriting text-2xl sm:text-3xl font-bold text-rose-900 leading-snug">
-              "{memory.secretNote || 'I love every single second I get to spend with you.'}"
+          <div className="w-full my-auto flex flex-col items-center justify-center">
+            <Sparkles className="w-7 h-7 sm:w-8 sm:h-8 text-amber-500 mb-2 shrink-0 animate-bounce" />
+            <p className={`font-handwriting ${noteSizeClass} font-bold text-rose-900 leading-snug break-words whitespace-pre-wrap max-w-full`}>
+              "{secretText}"
             </p>
-            <span className="font-script text-xl text-rose-400 mt-3">
+            <span className="font-script text-xl text-rose-400 mt-3 shrink-0">
               love, {memory.writtenBy} ❤️
             </span>
           </div>

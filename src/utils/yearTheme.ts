@@ -1,50 +1,224 @@
-export const PREVIEW_2027_PARAM = 'preview2027';
-export const PREVIEW_2027_SECRET = 'retro80s';
-const PREVIEW_2027_STORAGE_KEY = 'pom_preview_2027';
+import type { BoardThemeId, CoupleSettings } from '../types';
 
-export interface YearEdition {
-  year: number;
-  label: string;
-  themeName: string;
+export interface BoardTheme {
+  id: BoardThemeId;
+  name: string;
   emoji: string;
-  is80s: boolean;
+  description: string;
+  isDark: boolean;
+  previewGradient: string;
+  accentHex: string;
+  metaThemeColor: string;
+  bodyClass: string;
+  headerClass: string;
+  boardClass: string;
+  footerClass: string;
+  mobileDockClass: string;
+  titleClass: string;
 }
 
-export const YEAR_EDITIONS: Record<number, YearEdition> = {
-  2026: {
-    year: 2026,
-    label: '2026 Board',
-    themeName: 'Classic Keepsake',
+/**
+ * Classic Keepsake + 10 distinct themed editions users can choose from
+ * for their current board or schedule for an upcoming year.
+ */
+export const BOARD_THEMES: BoardTheme[] = [
+  {
+    id: 'classic',
+    name: 'Classic Keepsake',
     emoji: '📌',
-    is80s: false,
+    description: 'Warm cream paper & traditional corkboard scrapbook',
+    isDark: false,
+    previewGradient: 'linear-gradient(135deg, #faf7f2 0%, #f3e8d8 50%, #fda4af 100%)',
+    accentHex: '#f43f5e',
+    metaThemeColor: '#faf7f2',
+    bodyClass: '',
+    headerClass: '',
+    boardClass: '',
+    footerClass: '',
+    mobileDockClass: '',
+    titleClass: '',
   },
-  2027: {
-    year: 2027,
-    label: '2027 Board',
-    themeName: '80s Synthwave Edition',
+  {
+    id: 'synthwave80s',
+    name: '80s Synthwave',
     emoji: '📼',
-    is80s: true,
+    description: 'Neon magenta, electric cyan & retro grid',
+    isDark: true,
+    previewGradient: 'linear-gradient(135deg, #0b051d 0%, #ff2a85 55%, #00f0ff 100%)',
+    accentHex: '#ff2a85',
+    metaThemeColor: '#0b051d',
+    bodyClass: 'theme-80s',
+    headerClass: 'theme-80s-header',
+    boardClass: 'theme-80s-board',
+    footerClass: 'theme-80s-footer',
+    mobileDockClass: 'theme-80s-mobile-dock',
+    titleClass: 'theme-80s-neon-title',
   },
-};
+  {
+    id: 'retro90s',
+    name: '90s Nostalgia',
+    emoji: '💿',
+    description: 'Teal, grape & playful Memphis pop-art vibes',
+    isDark: false,
+    previewGradient: 'linear-gradient(135deg, #ecfeff 0%, #2dd4bf 50%, #a855f7 100%)',
+    accentHex: '#0d9488',
+    metaThemeColor: '#ecfeff',
+    bodyClass: 'theme-90s',
+    headerClass: 'theme-themed-header',
+    boardClass: 'theme-themed-board',
+    footerClass: 'theme-themed-footer',
+    mobileDockClass: 'theme-themed-mobile-dock',
+    titleClass: 'theme-90s-title',
+  },
+  {
+    id: 'starrynight',
+    name: 'Starry Night',
+    emoji: '🌌',
+    description: 'Deep indigo cosmos, gold stars & twilight glow',
+    isDark: true,
+    previewGradient: 'linear-gradient(135deg, #090d24 0%, #1e1b4b 55%, #fbbf24 100%)',
+    accentHex: '#fbbf24',
+    metaThemeColor: '#090d24',
+    bodyClass: 'theme-starry',
+    headerClass: 'theme-themed-header',
+    boardClass: 'theme-themed-board',
+    footerClass: 'theme-themed-footer',
+    mobileDockClass: 'theme-themed-mobile-dock',
+    titleClass: 'theme-starry-title',
+  },
+  {
+    id: 'botanical',
+    name: 'Botanical Garden',
+    emoji: '🌿',
+    description: 'Sage green, eucalyptus & pressed-flower warmth',
+    isDark: false,
+    previewGradient: 'linear-gradient(135deg, #f2f7f2 0%, #a7c4a0 55%, #4d7c5b 100%)',
+    accentHex: '#15803d',
+    metaThemeColor: '#f2f7f2',
+    bodyClass: 'theme-botanical',
+    headerClass: 'theme-themed-header',
+    boardClass: 'theme-themed-board',
+    footerClass: 'theme-themed-footer',
+    mobileDockClass: 'theme-themed-mobile-dock',
+    titleClass: 'theme-botanical-title',
+  },
+  {
+    id: 'cozyautumn',
+    name: 'Cozy Autumn',
+    emoji: '🍂',
+    description: 'Burnt amber, cinnamon & spiced latte tones',
+    isDark: false,
+    previewGradient: 'linear-gradient(135deg, #fef7ed 0%, #f59e0b 55%, #b45309 100%)',
+    accentHex: '#d97706',
+    metaThemeColor: '#fef7ed',
+    bodyClass: 'theme-autumn',
+    headerClass: 'theme-themed-header',
+    boardClass: 'theme-themed-board',
+    footerClass: 'theme-themed-footer',
+    mobileDockClass: 'theme-themed-mobile-dock',
+    titleClass: 'theme-autumn-title',
+  },
+  {
+    id: 'coastalsummer',
+    name: 'Coastal Summer',
+    emoji: '🐚',
+    description: 'Seafoam, sunlit sand & Mediterranean blue',
+    isDark: false,
+    previewGradient: 'linear-gradient(135deg, #f0f9ff 0%, #38bdf8 55%, #fef08a 100%)',
+    accentHex: '#0284c7',
+    metaThemeColor: '#f0f9ff',
+    bodyClass: 'theme-coastal',
+    headerClass: 'theme-themed-header',
+    boardClass: 'theme-themed-board',
+    footerClass: 'theme-themed-footer',
+    mobileDockClass: 'theme-themed-mobile-dock',
+    titleClass: 'theme-coastal-title',
+  },
+  {
+    id: 'pasteldream',
+    name: 'Pastel Dream',
+    emoji: '☁️',
+    description: 'Lavender mist, cotton candy pink & soft clouds',
+    isDark: false,
+    previewGradient: 'linear-gradient(135deg, #fdf4ff 0%, #f5d0fe 50%, #bae6fd 100%)',
+    accentHex: '#c026d3',
+    metaThemeColor: '#fdf4ff',
+    bodyClass: 'theme-pastel',
+    headerClass: 'theme-themed-header',
+    boardClass: 'theme-themed-board',
+    footerClass: 'theme-themed-footer',
+    mobileDockClass: 'theme-themed-mobile-dock',
+    titleClass: 'theme-pastel-title',
+  },
+  {
+    id: 'midnightnoir',
+    name: 'Midnight Noir',
+    emoji: '🖤',
+    description: 'Sleek charcoal, silver & warm champagne accents',
+    isDark: true,
+    previewGradient: 'linear-gradient(135deg, #0f1115 0%, #27272a 55%, #e5e7eb 100%)',
+    accentHex: '#e4e4e7',
+    metaThemeColor: '#0f1115',
+    bodyClass: 'theme-noir',
+    headerClass: 'theme-themed-header',
+    boardClass: 'theme-themed-board',
+    footerClass: 'theme-themed-footer',
+    mobileDockClass: 'theme-themed-mobile-dock',
+    titleClass: 'theme-noir-title',
+  },
+  {
+    id: 'artdecogold',
+    name: 'Art Deco Gold',
+    emoji: '✨',
+    description: 'Emerald velvet & gilded 1920s champagne gold',
+    isDark: true,
+    previewGradient: 'linear-gradient(135deg, #04241c 0%, #064e3b 55%, #eab308 100%)',
+    accentHex: '#eab308',
+    metaThemeColor: '#04241c',
+    bodyClass: 'theme-artdeco',
+    headerClass: 'theme-themed-header',
+    boardClass: 'theme-themed-board',
+    footerClass: 'theme-themed-footer',
+    mobileDockClass: 'theme-themed-mobile-dock',
+    titleClass: 'theme-artdeco-title',
+  },
+  {
+    id: 'cherryblossom',
+    name: 'Cherry Blossom',
+    emoji: '🌸',
+    description: 'Soft sakura pink, warm ivory & spring petals',
+    isDark: false,
+    previewGradient: 'linear-gradient(135deg, #fff5f7 0%, #fbcfe8 55%, #f472b6 100%)',
+    accentHex: '#db2777',
+    metaThemeColor: '#fff5f7',
+    bodyClass: 'theme-sakura',
+    headerClass: 'theme-themed-header',
+    boardClass: 'theme-themed-board',
+    footerClass: 'theme-themed-footer',
+    mobileDockClass: 'theme-themed-mobile-dock',
+    titleClass: 'theme-sakura-title',
+  },
+];
+
+export const ALL_THEME_BODY_CLASSES = BOARD_THEMES.map((t) => t.bodyClass).filter(Boolean);
+
+export function getThemeById(id?: BoardThemeId): BoardTheme {
+  return BOARD_THEMES.find((t) => t.id === id) || BOARD_THEMES[0];
+}
 
 /**
- * Checks if the private 2027 preview link (?preview2027=andrew80s) was used
- * and persists it in sessionStorage for this tab only (never localStorage,
- * so the regular link stays a 2026 surprise!).
+ * Resolves the active theme for the current year:
+ * - If the current year has a scheduled theme in `yearlyThemes` and the user
+ *   hasn't manually overridden `activeTheme` during this year, activate it.
+ * - Otherwise use `activeTheme`, falling back to `classic`.
  */
-export function checkAndInit2027Preview(): boolean {
-  if (typeof window === 'undefined') return false;
-  try {
-    const params = new URLSearchParams(window.location.search);
-    const paramVal = params.get(PREVIEW_2027_PARAM);
-    if (paramVal === PREVIEW_2027_SECRET) {
-      sessionStorage.setItem(PREVIEW_2027_STORAGE_KEY, PREVIEW_2027_SECRET);
-      return true;
-    }
-    return sessionStorage.getItem(PREVIEW_2027_STORAGE_KEY) === PREVIEW_2027_SECRET;
-  } catch {
-    return false;
+export function resolveActiveThemeId(settings?: Partial<CoupleSettings>, year?: number): BoardThemeId {
+  const currentYear = year ?? getEasternYear();
+  const scheduled = settings?.yearlyThemes?.[currentYear];
+  if (scheduled && settings?.activeThemeYear !== currentYear) {
+    return scheduled;
   }
+  return settings?.activeTheme || scheduled || 'classic';
 }
 
 /**
@@ -74,22 +248,12 @@ export function getEasternYear(): number {
   return getEasternDateParts().year;
 }
 
-export function isReal2027OrLater(): boolean {
-  return getEasternYear() >= 2027;
-}
-
-export function is2027ExperienceActive(): boolean {
-  return isReal2027OrLater() || checkAndInit2027Preview();
-}
-
 /**
- * Holiday cheer is active during December in Eastern Time (e.g. Dec 2026,
- * automatically removed Jan 1, and automatically re-added Dec 2027+),
- * except when previewing the clean New Year's 2027 launch.
+ * Holiday cheer is active during December in Eastern Time.
  */
 export function isHoliday2026Active(): boolean {
   const { month } = getEasternDateParts();
-  return month === 12 && !is2027PreviewOnly();
+  return month === 12;
 }
 
 export function getHolidayCountdownText(): string | null {
@@ -106,25 +270,6 @@ export function getHolidayCountdownText(): string | null {
   return `✨ ${daysToNewYear} day${daysToNewYear === 1 ? '' : 's'} until ${year + 1}!`;
 }
 
-export function is2027PreviewOnly(): boolean {
-  return !isReal2027OrLater() && checkAndInit2027Preview();
-}
-
-export function exit2027Preview(): void {
-  if (typeof window === 'undefined') return;
-  try {
-    sessionStorage.removeItem(PREVIEW_2027_STORAGE_KEY);
-    const url = new URL(window.location.href);
-    url.searchParams.delete(PREVIEW_2027_PARAM);
-    window.history.replaceState({}, '', url.toString());
-  } catch {
-    // Ignore history/storage errors
-  }
-}
-
 export function getActiveBoardYear(): number {
-  const realYear = getEasternYear();
-  if (realYear >= 2027) return realYear;
-  if (checkAndInit2027Preview()) return 2027;
-  return 2026;
+  return getEasternYear();
 }

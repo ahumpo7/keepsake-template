@@ -23,6 +23,7 @@ import { ShareMemoryModal } from './ShareMemoryModal';
 import { CorkboardDecorations } from './CorkboardDecorations';
 import { getEffectiveCardPosition, getCanonicalSlotPositions } from '../utils/positionUtils';
 import { CORKBOARD_WALLPAPERS } from '../data/corkboardWallpapers';
+import type { BoardTheme } from '../utils/yearTheme';
 
 interface ScrapbookBoardProps {
   memories: Memory[];
@@ -44,8 +45,7 @@ interface ScrapbookBoardProps {
   startDate?: string;
   initialFocusMemoryId?: string | null;
   onClearInitialFocus?: () => void;
-  is2027Active?: boolean;
-  is80sTheme?: boolean;
+  activeTheme?: BoardTheme;
   isHolidayMode?: boolean;
 }
 
@@ -71,19 +71,15 @@ export const ScrapbookBoard: React.FC<ScrapbookBoardProps> = ({
   startDate,
   initialFocusMemoryId,
   onClearInitialFocus,
-  is2027Active = false,
-  is80sTheme = false,
+  activeTheme,
   isHolidayMode = false,
 }) => {
+  const isCustomTheme = Boolean(activeTheme && activeTheme.id !== 'classic');
   const [searchQuery, setSearchQuery] = useState('');
   const [selectedMood, setSelectedMood] = useState<string>('all');
   const [selectedMonth, setSelectedMonth] = useState<string>('all');
-  const [selectedYear, setSelectedYear] = useState<string>(() => (is2027Active ? '2027' : 'all'));
+  const [selectedYear, setSelectedYear] = useState<string>('all');
   const [showTidyMenu, setShowTidyMenu] = useState<boolean>(false);
-
-  useEffect(() => {
-    setSelectedYear(is2027Active ? '2027' : 'all');
-  }, [is2027Active]);
   const [favoritesOnly, setFavoritesOnly] = useState(false);
   const [viewMode, setViewMode] = useState<ViewMode>('canvas');
 
@@ -247,12 +243,9 @@ export const ScrapbookBoard: React.FC<ScrapbookBoardProps> = ({
     { label: 'Stargazing', value: 'stargazing', emoji: '🌌' },
   ];
 
-  // Computed list of years for the yearly calendar board switcher (2027+)
+  // Computed list of years for the yearly calendar board switcher
   const availableYears = useMemo(() => {
     const counts = new Map<string, number>();
-    if (is2027Active) {
-      counts.set('2027', 0);
-    }
     memories.forEach((m) => {
       const y = (m.date || '').split('-')[0];
       if (/^\d{4}$/.test(y)) {
@@ -262,7 +255,7 @@ export const ScrapbookBoard: React.FC<ScrapbookBoardProps> = ({
     return Array.from(counts.entries())
       .map(([year, count]) => ({ year, count }))
       .sort((a, b) => Number(b.year) - Number(a.year));
-  }, [memories, is2027Active]);
+  }, [memories]);
 
   // Computed list of months that have memories (sorted newest first)
   const availableMonths = useMemo(() => {
@@ -854,18 +847,22 @@ export const ScrapbookBoard: React.FC<ScrapbookBoardProps> = ({
         </div>
       </div>
 
-      {/* Yearly Calendar Board Switcher (Appears once 2027 hits or in Private 2027 Preview) */}
-      {is2027Active && (
+      {/* Yearly Calendar Board Switcher (Appears once memories span multiple years) */}
+      {availableYears.length > 1 && (
         <div className="max-w-7xl mx-auto px-3 sm:px-6 lg:px-8 mb-3">
-          <div className="p-2 sm:p-2.5 rounded-2xl bg-[#160a38]/90 border border-cyan-400/35 shadow-lg flex items-center justify-between gap-2 flex-wrap backdrop-blur-md">
+          <div className={`p-2 sm:p-2.5 rounded-2xl border shadow-sm flex items-center justify-between gap-2 flex-wrap backdrop-blur-md ${
+            activeTheme?.isDark
+              ? 'bg-black/35 border-white/15 text-white'
+              : 'bg-white/80 border-stone-200 text-stone-800'
+          }`}>
             <div className="flex items-center gap-2 pl-1.5">
               <span className="text-base">🗓️</span>
               <div>
-                <span className="font-80s text-xs sm:text-sm font-bold text-transparent bg-clip-text bg-gradient-to-r from-fuchsia-400 via-pink-300 to-cyan-300">
+                <span className="font-serif text-xs sm:text-sm font-bold">
                   Yearly Scrapbook Editions
                 </span>
-                <p className="text-[10px] text-slate-300 hidden sm:block">
-                  Fresh board every new year — switch anytime to revisit past chapters
+                <p className={`text-[10px] hidden sm:block ${activeTheme?.isDark ? 'text-slate-300' : 'text-stone-500'}`}>
+                  Switch anytime to revisit past chapters
                 </p>
               </div>
             </div>
@@ -873,7 +870,6 @@ export const ScrapbookBoard: React.FC<ScrapbookBoardProps> = ({
             <div className="flex items-center gap-1.5 flex-wrap">
               {availableYears.map(({ year, count }) => {
                 const isSelected = selectedYear === year;
-                const isYear2027 = Number(year) >= 2027;
                 return (
                   <button
                     key={year}
@@ -884,15 +880,15 @@ export const ScrapbookBoard: React.FC<ScrapbookBoardProps> = ({
                     }}
                     className={`px-3 py-1.5 rounded-xl text-xs font-bold transition-all cursor-pointer flex items-center gap-1.5 border ${
                       isSelected
-                        ? isYear2027
-                          ? 'bg-gradient-to-r from-fuchsia-600 to-pink-500 text-white border-cyan-300/70 shadow-md shadow-fuchsia-500/30'
-                          : 'bg-amber-100 text-amber-950 border-amber-300 shadow-xs'
-                        : 'bg-white/10 hover:bg-white/20 text-slate-200 border-white/15'
+                        ? 'bg-rose-500 text-white border-rose-500 shadow-xs'
+                        : activeTheme?.isDark
+                        ? 'bg-white/10 hover:bg-white/20 text-slate-200 border-white/15'
+                        : 'bg-stone-100 hover:bg-stone-200 text-stone-700 border-stone-200'
                     }`}
                   >
-                    <span>{isYear2027 ? '📼' : '📌'}</span>
-                    <span className={isYear2027 ? 'font-80s' : ''}>{year} Board</span>
-                    <span className={`text-[10px] px-1.5 py-0.2 rounded-full ${isSelected ? 'bg-black/20 text-white' : 'bg-white/15 text-slate-200'}`}>
+                    <span>📌</span>
+                    <span>{year} Board</span>
+                    <span className={`text-[10px] px-1.5 py-0.2 rounded-full ${isSelected ? 'bg-black/20 text-white' : 'bg-black/10'}`}>
                       {count}
                     </span>
                   </button>
@@ -1042,38 +1038,6 @@ export const ScrapbookBoard: React.FC<ScrapbookBoardProps> = ({
       {/* Main Corkboard / Canvas Container */}
       <div className="max-w-7xl mx-auto px-2 sm:px-6 lg:px-8 pb-3 sm:pb-6">
         {filteredMemories.length === 0 ? (
-          is2027Active && selectedYear === '2027' && !isFiltered ? (
-            <div className="text-center py-16 sm:py-20 theme-80s-board border-2 rounded-3xl p-6 sm:p-10 text-white">
-              <div className="inline-flex items-center gap-2 px-3.5 py-1 rounded-full bg-fuchsia-500/20 border border-fuchsia-400/50 text-fuchsia-200 text-xs font-80s font-bold mb-4">
-                <span>📼✨ NEW CHAPTER • 80s EDITION</span>
-              </div>
-              <h3 className="font-80s text-2xl sm:text-4xl font-extrabold text-transparent bg-clip-text bg-gradient-to-r from-fuchsia-400 via-white to-cyan-300 mb-2">
-                Welcome to 2027!
-              </h3>
-              <p className="text-sm text-slate-200 max-w-md mx-auto leading-relaxed">
-                A brand-new board for a brand-new year together. Pin your first 2027 date memory to kick off the retro chapter, or revisit your 2026 board anytime!
-              </p>
-              <div className="mt-6 flex items-center justify-center gap-3 flex-wrap">
-                {isUnlocked && (
-                  <button
-                    type="button"
-                    onClick={onOpenAddModal}
-                    className="inline-flex items-center gap-2 px-6 py-2.5 bg-gradient-to-r from-fuchsia-600 to-pink-500 hover:from-fuchsia-500 hover:to-pink-400 text-white font-bold rounded-full text-sm shadow-lg shadow-fuchsia-500/30 ring-1 ring-cyan-300/60 transition-all cursor-pointer"
-                  >
-                    <Plus className="w-4 h-4" />
-                    <span>Pin First 2027 Memory</span>
-                  </button>
-                )}
-                <button
-                  type="button"
-                  onClick={() => setSelectedYear('2026')}
-                  className="inline-flex items-center gap-2 px-5 py-2.5 bg-white/10 hover:bg-white/20 text-cyan-200 border border-cyan-400/40 font-bold rounded-full text-sm transition-all cursor-pointer"
-                >
-                  <span>📌 View 2026 Board</span>
-                </button>
-              </div>
-            </div>
-          ) : (
           <div className="text-center py-20 bg-white/80 border-2 border-dashed border-stone-300 rounded-3xl p-8 backdrop-blur-xs">
             <div className="w-16 h-16 bg-rose-100 text-rose-500 rounded-full flex items-center justify-center mx-auto mb-3">
               <Heart className="w-8 h-8" />
@@ -1092,15 +1056,14 @@ export const ScrapbookBoard: React.FC<ScrapbookBoardProps> = ({
               <span>Add A New Memory</span>
             </button>
           </div>
-          )
         ) : (
           <div 
             ref={corkboardFrameRef}
             className={`relative w-full rounded-2xl sm:rounded-3xl p-1 sm:p-2 border-2 shadow-inner overflow-hidden transition-colors duration-300 ${
-              is80sTheme && selectedYear !== '2026' ? 'theme-80s-board' : ''
+              isCustomTheme && activeTheme?.boardClass ? activeTheme.boardClass : ''
             }`}
             style={
-              is80sTheme && selectedYear !== '2026'
+              isCustomTheme && activeTheme?.boardClass
                 ? { isolation: 'isolate' }
                 : {
                     backgroundColor: activeWallpaper.backgroundColor,
@@ -1143,6 +1106,7 @@ export const ScrapbookBoard: React.FC<ScrapbookBoardProps> = ({
                       cards={cardBoxes}
                       showFairyLights={showFairyLights}
                       isHolidayMode={isHolidayMode}
+                      coupleName={coupleName}
                     />
 
                     {filteredMemories.map((mem, idx) => (

@@ -59,7 +59,7 @@ export const GooglePhotosGuideModal: React.FC<GooglePhotosGuideModalProps> = ({
             </ol>
             <div className="mt-2.5 text-[11px] text-emerald-700 bg-emerald-50 px-3 py-1 rounded-lg border border-emerald-200 flex items-center gap-1">
               <Check className="w-3.5 h-3.5" />
-              <span>Once saved, you and Stephanie can drop photos in anytime!</span>
+              <span>Once saved, you and your partner can drop photos in anytime!</span>
             </div>
           </div>
 

@@ -1,12 +1,11 @@
 # Keepsake Scrapbook — Couple Memory & Date Night App 💕
 
-A cozy, interactive digital scrapbook, **Love Map**, **Date Night Cookbook**, **Photo Booth**, **Bucket List**, **Date Roulette**, and **Scavenger Hunt** built for couples to host privately for free.
+A cozy, interactive digital scrapbook, **Love Map**, **Photo Booth**, **Bucket List**, and **Date Roulette** built for couples to host privately for free.
 
 ## ✨ What's Included
 - **Corkboard Scrapbook:** Pin Polaroid date cards with multiple photos, captions, hidden scratch-off love notes, Spotify song links, and custom wallpapers.
 - **Interactive Love Map:** Plot every date spot (including multi-stop dates with connecting route lines!) on an interactive map.
 - **Private Social Card Export:** Export any date card as a 1080p Instagram Story, Post, or Polaroid collage with zero website links included.
-- **Date Night Cookbook:** Save recipes, scan recipe cards with built-in AI OCR, rate dishes per partner, leave tasting notes, and merge grocery lists.
 - **Photo Booth & Date Wrapped:** Create 3- or 4-photo vintage filmstrips and watch an animated movie recap of your memories.
 - **Seasonal & Yearly Editions:** Automatic December winter/holiday accents and fresh yearly boards.
 

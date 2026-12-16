@@ -39,12 +39,11 @@ const Photobooth = lazy(() => import('./components/Photobooth').then((m) => ({ d
 const MilestonesTimeline = lazy(() => import('./components/MilestonesTimeline').then((m) => ({ default: m.MilestonesTimeline })));
 const DateRoulette = lazy(() => import('./components/DateRoulette').then((m) => ({ default: m.DateRoulette })));
 const BucketList = lazy(() => import('./components/BucketList').then((m) => ({ default: m.BucketList })));
-const ScavengerHunt = lazy(() => import('./components/ScavengerHunt').then((m) => ({ default: m.ScavengerHunt })));
-const RecipeBox = lazy(() => import('./components/RecipeBox').then((m) => ({ default: m.RecipeBox })));
 const DateWrappedModal = lazy(() => import('./components/DateWrappedModal').then((m) => ({ default: m.DateWrappedModal })));
 import { parseLocalDate } from './utils/dateUtils';
 import { getCanonicalSlotPositions } from './utils/positionUtils';
-import { is2027ExperienceActive, is2027PreviewOnly, isHoliday2026Active, exit2027Preview } from './utils/yearTheme';
+import { ALL_THEME_BODY_CLASSES, getEasternYear, getThemeById, isHoliday2026Active, resolveActiveThemeId } from './utils/yearTheme';
+import { verifyPasscode } from './utils/passcode';
 import { SnowfallOverlay } from './components/SnowfallOverlay';
 import { AddMemoryModal } from './components/AddMemoryModal';
 import { SettingsModal } from './components/SettingsModal';
@@ -102,7 +101,7 @@ export function App() {
   const [settings, setSettings] = useState<CoupleSettings>(() => getStoredSettingsSync());
   const [milestones, setMilestones] = useState<Milestone[]>(() => getStoredMilestonesSync());
   const [bucketList, setBucketList] = useState<BucketListItem[]>(() => getStoredBucketListSync());
-  const [activeTab, setActiveTab] = useState<'scrapbook' | 'map' | 'bucketlist' | 'photobooth' | 'recipes' | 'milestones' | 'roulette' | 'scavengerhunt'>('scrapbook');
+  const [activeTab, setActiveTab] = useState<'scrapbook' | 'map' | 'bucketlist' | 'photobooth' | 'milestones' | 'roulette'>('scrapbook');
 
   // Shared corkboard wallpaper (synced across devices via Supabase + local cache)
   const [corkboardWallpaper, setCorkboardWallpaper] = useState<string>(() => {
@@ -123,25 +122,43 @@ export function App() {
   const [photoboothInitialMemoryId, setPhotoboothInitialMemoryId] = useState<string | null>(null);
   const [initialFocusMemoryId, setInitialFocusMemoryId] = useState<string | null>(null);
 
-  // 2027 New Year Edition + 80s Retro Theme (activates Jan 1, 2027 midnight ET or via private preview link)
-  const [is2027Active, setIs2027Active] = useState<boolean>(() => is2027ExperienceActive());
-  const [isPreview2027, setIsPreview2027] = useState<boolean>(() => is2027PreviewOnly());
+  // Active board theme & seasonal holiday mode
+  const [currentYear, setCurrentYear] = useState<number>(() => getEasternYear());
   const [isHolidayMode, setIsHolidayMode] = useState<boolean>(() => isHoliday2026Active());
+  const activeTheme = useMemo(
+    () => getThemeById(resolveActiveThemeId(settings, currentYear)),
+    [settings, currentYear]
+  );
+  const is80sTheme = activeTheme.id === 'synthwave80s';
+  const isDarkTheme = activeTheme.isDark;
+
+  const isSetupComplete = Boolean(
+    settings.setupCompleted ||
+      (settings.userName1 && settings.userName1 !== 'Partner 1') ||
+      (typeof window !== 'undefined' &&
+        localStorage.getItem('keepsake_onboarding_done') === 'true' &&
+        Boolean(getSupabaseConfig(settings)))
+  );
+  const isDemoMode = !isSetupComplete;
+
   const [isOnboardingOpen, setIsOnboardingOpen] = useState<boolean>(() => {
     if (typeof window === 'undefined') return false;
-    return (
-      localStorage.getItem('keepsake_onboarding_done') !== 'true' &&
-      getStoredSettingsSync().userName1 === 'Partner 1'
+    const s = getStoredSettingsSync();
+    const done = Boolean(
+      s.setupCompleted ||
+        (s.userName1 && s.userName1 !== 'Partner 1') ||
+        (localStorage.getItem('keepsake_onboarding_done') === 'true' && Boolean(getSupabaseConfig(s)))
     );
+    return !done && localStorage.getItem('keepsake_demo_mode') !== 'true';
   });
 
   // Check every 15s for New Year's rollover at midnight Eastern Time (America/New_York)
   useEffect(() => {
     const syncTimeFlags = () => {
-      const next2027 = is2027ExperienceActive();
+      const nextYear = getEasternYear();
       const nextHoliday = isHoliday2026Active();
-      setIs2027Active((prev) => {
-        if (!prev && next2027) {
+      setCurrentYear((prev) => {
+        if (nextYear > prev) {
           confetti({
             particleCount: 120,
             spread: 90,
@@ -149,7 +166,7 @@ export function App() {
             colors: ['#ff2a85', '#00f0ff', '#fde047', '#ffffff'],
           });
         }
-        return next2027;
+        return nextYear;
       });
       setIsHolidayMode(nextHoliday);
     };
@@ -160,36 +177,51 @@ export function App() {
 
   useEffect(() => {
     if (typeof document === 'undefined') return;
-    if (is2027Active) {
-      document.body.classList.add('theme-80s');
-      document.body.classList.remove('holiday-2026');
+    ALL_THEME_BODY_CLASSES.forEach((cls) => document.body.classList.remove(cls));
+    if (activeTheme.bodyClass) {
+      document.body.classList.add(activeTheme.bodyClass);
+    }
+    if (isHolidayMode && !isDarkTheme) {
+      document.body.classList.add('holiday-2026');
     } else {
-      document.body.classList.remove('theme-80s');
-      if (isHolidayMode) {
-        document.body.classList.add('holiday-2026');
-      } else {
-        document.body.classList.remove('holiday-2026');
-      }
+      document.body.classList.remove('holiday-2026');
     }
     const metaTheme = document.querySelector('meta[name="theme-color"]');
     if (metaTheme) {
-      metaTheme.setAttribute('content', is2027Active ? '#0b051d' : '#faf7f2');
+      metaTheme.setAttribute('content', activeTheme.metaThemeColor);
     }
     return () => {
-      document.body.classList.remove('theme-80s');
+      ALL_THEME_BODY_CLASSES.forEach((cls) => document.body.classList.remove(cls));
       document.body.classList.remove('holiday-2026');
     };
-  }, [is2027Active, isHolidayMode]);
+  }, [activeTheme, isDarkTheme, isHolidayMode]);
 
-  // Couple Unlock (Editor vs Viewer Mode)
-  const [isUnlocked, setIsUnlocked] = useState<boolean>(() => {
+  // Couple Unlock (Editor vs Viewer Mode — disabled in uneditable Demo Mode)
+  const [rawUnlocked, setIsUnlocked] = useState<boolean>(() => {
     if (typeof window === 'undefined') return false;
     return localStorage.getItem('picturesofme_editor_unlocked') === 'true';
   });
+  const isUnlocked = isDemoMode ? false : rawUnlocked;
 
-  const handleUnlock = (code: string): boolean => {
-    const currentPasscode = (settings.passcode || initialSettings.passcode || '1234').trim();
-    if (code.trim() === currentPasscode) {
+  const openUnlockOrSetup = () => {
+    if (isDemoMode) {
+      setIsOnboardingOpen(true);
+    } else {
+      setIsUnlockModalOpen(true);
+    }
+  };
+
+  useEffect(() => {
+    if (isDemoMode && isUnlockModalOpen) {
+      setIsUnlockModalOpen(false);
+      setIsOnboardingOpen(true);
+    }
+  }, [isDemoMode, isUnlockModalOpen]);
+
+  const handleUnlock = async (code: string): Promise<boolean> => {
+    if (isDemoMode) return false;
+    const ok = await verifyPasscode(code, settings, initialSettings.passcode || '1234');
+    if (ok) {
       setIsUnlocked(true);
       localStorage.setItem('picturesofme_editor_unlocked', 'true');
       return true;
@@ -278,7 +310,7 @@ export function App() {
     };
   }, []);
 
-  // 2. Real-time Cloud Subscription (Stephanie & Andrew's phones update live!)
+  // 2. Real-time Cloud Subscription (both partners' phones update live!)
   useEffect(() => {
     if (!isCloudConnected) return;
 
@@ -797,8 +829,12 @@ export function App() {
     window.scrollTo({ top: 0, behavior: 'smooth' });
   };
 
+  const isPrivateLocked = Boolean(settings.requirePasscodeToView) && !isUnlocked && !isOnboardingOpen;
+
   return (
     <div className="min-h-screen flex flex-col bg-[#faf7f2] text-stone-900 font-sans">
+      {!isPrivateLocked && (
+      <>
       {/* Sticky Top Header Navigation */}
       <Header
         settings={settings}
@@ -807,7 +843,7 @@ export function App() {
         onOpenAddModal={handleOpenAddModal}
         onOpenSettings={() => {
           if (!isUnlocked) {
-            setIsUnlockModalOpen(true);
+            openUnlockOrSetup();
           } else {
             setIsSettingsOpen(true);
           }
@@ -817,32 +853,27 @@ export function App() {
         memoriesCount={memories.length}
         isCloudConnected={isCloudConnected}
         isUnlocked={isUnlocked}
-        onOpenUnlockModal={() => setIsUnlockModalOpen(true)}
+        onOpenUnlockModal={openUnlockOrSetup}
         onLock={handleLock}
-        is80sTheme={is2027Active}
+        activeTheme={activeTheme}
         isHolidayMode={isHolidayMode}
       />
 
-      {/* Private 2027 Preview Banner (Only visible when opened via the secret preview URL) */}
-      {isPreview2027 && (
-        <div className="bg-gradient-to-r from-fuchsia-600 via-purple-700 to-cyan-600 text-white px-3 py-1.5 text-[11px] font-bold flex items-center justify-center gap-3 shadow-md">
-          <span>🕶️ Private 2027 Surprise Preview — Regular visitors still see the 2026 site until Jan 1, 2027!</span>
+      {/* Uneditable Demo Mode Banner (hidden permanently once setup is complete) */}
+      {isDemoMode && (
+        <div className="bg-gradient-to-r from-rose-500 via-pink-500 to-amber-500 text-white px-3 py-2 text-xs font-bold flex items-center justify-center gap-3 flex-wrap shadow-sm">
+          <span>👀 Viewing Read-Only Demo — Editing is locked until you set up your own keepsake.</span>
           <button
             type="button"
-            onClick={() => {
-              exit2027Preview();
-              setIsPreview2027(false);
-              setIs2027Active(is2027ExperienceActive());
-              setIsHolidayMode(isHoliday2026Active());
-            }}
-            className="px-2.5 py-0.5 rounded-full bg-black/30 hover:bg-black/50 text-cyan-200 border border-white/25 cursor-pointer transition-colors"
+            onClick={() => setIsOnboardingOpen(true)}
+            className="px-3 py-1 rounded-full bg-white text-rose-600 hover:bg-rose-50 font-extrabold text-[11px] shadow-xs cursor-pointer transition-colors"
           >
-            Exit Preview
+            Set Up Your Keepsake →
           </button>
         </div>
       )}
 
-      {/* Gentle Winter Snowfall Overlay (Ends automatically at midnight Jan 1, 2027 ET) */}
+      {/* Gentle Winter Snowfall Overlay */}
       {isHolidayMode && <SnowfallOverlay />}
 
       {/* Main Tab Content with safe padding for mobile bottom nav */}
@@ -868,8 +899,7 @@ export function App() {
             startDate={settings.startDate}
             initialFocusMemoryId={initialFocusMemoryId}
             onClearInitialFocus={() => setInitialFocusMemoryId(null)}
-            is2027Active={is2027Active}
-            is80sTheme={is2027Active}
+            activeTheme={activeTheme}
             isHolidayMode={isHolidayMode}
           />
         )}
@@ -915,16 +945,6 @@ export function App() {
           />
         )}
 
-        {activeTab === 'recipes' && (
-          <RecipeBox
-            isUnlocked={isUnlocked}
-            partner1={partner1}
-            partner2={partner2}
-            settings={settings}
-            onOpenUnlockModal={() => setIsUnlockModalOpen(true)}
-          />
-        )}
-
         {activeTab === 'milestones' && (
           <MilestonesTimeline
             milestones={milestones}
@@ -948,44 +968,35 @@ export function App() {
             onOpenUnlockModal={() => setIsUnlockModalOpen(true)}
           />
         )}
-
-        {activeTab === 'scavengerhunt' && (
-          <ScavengerHunt
-            settings={settings}
-            memories={memories}
-            isUnlocked={isUnlocked}
-            onOpenUnlockModal={() => setIsUnlockModalOpen(true)}
-            onSaveMemory={handleSaveMemory}
-            onViewScrapbook={() => setActiveTab('scrapbook')}
-          />
-        )}
         </Suspense>
       </main>
 
       {/* Sweet Footer */}
       <footer className={`py-6 backdrop-blur-xs text-center text-xs mt-12 ${
-        is2027Active
-          ? 'theme-80s-footer'
+        activeTheme.footerClass
+          ? activeTheme.footerClass
           : isHolidayMode
           ? 'border-t border-emerald-200/80 bg-gradient-to-r from-red-50/60 via-white/80 to-emerald-50/60 text-stone-600'
           : 'border-t border-stone-200/80 bg-white/60 text-stone-500'
       }`}>
         <p className={`flex items-center justify-center gap-1.5 text-sm font-bold ${
-          is2027Active ? 'font-80s text-white' : 'font-serif text-stone-800'
+          is80sTheme ? 'font-80s text-white' : isDarkTheme ? 'font-serif text-white' : 'font-serif text-stone-800'
         }`}>
-          {isHolidayMode && !is2027Active && <span>🎄</span>}
+          {isHolidayMode && !isDarkTheme && <span>🎄</span>}
           <span>Created with love for</span>
-          <span className={is2027Active ? 'text-cyan-300' : 'text-stone-900'}>{partner1}</span>
-          <Heart className={`w-3.5 h-3.5 animate-pulse ${is2027Active ? 'text-fuchsia-400 fill-fuchsia-400' : 'text-rose-500 fill-rose-500'}`} />
-          <span className={is2027Active ? 'text-fuchsia-300' : 'text-stone-900'}>{partner2}</span>
-          {isHolidayMode && !is2027Active && <span>❄️</span>}
+          <span className={is80sTheme ? 'text-cyan-300' : isDarkTheme ? 'text-amber-200' : 'text-stone-900'}>{partner1}</span>
+          <Heart className={`w-3.5 h-3.5 animate-pulse ${is80sTheme ? 'text-fuchsia-400 fill-fuchsia-400' : 'text-rose-500 fill-rose-500'}`} />
+          <span className={is80sTheme ? 'text-fuchsia-300' : isDarkTheme ? 'text-rose-300' : 'text-stone-900'}>{partner2}</span>
+          {isHolidayMode && !isDarkTheme && <span>❄️</span>}
         </p>
-        <p className={`font-handwriting text-lg mt-0.5 ${is2027Active ? 'text-cyan-300' : isHolidayMode ? 'text-emerald-700' : 'text-rose-600'}`}>
-          {isHolidayMode && !is2027Active
+        <p className={`font-handwriting text-lg mt-0.5 ${isDarkTheme ? 'text-cyan-200' : isHolidayMode ? 'text-emerald-700' : 'text-rose-600'}`}>
+          {isHolidayMode && !isDarkTheme
             ? '"Wishing us a cozy, magical Christmas & winter together! 🎁✨"'
             : '"Every memory is a love letter to our future selves."'}
         </p>
       </footer>
+      </>
+      )}
 
       {/* Modals */}
       <AddMemoryModal
@@ -1013,7 +1024,8 @@ export function App() {
       />
 
       <UnlockModal
-        isOpen={isUnlockModalOpen}
+        isOpen={!isDemoMode && (isUnlockModalOpen || isPrivateLocked)}
+        isFullLock={isPrivateLocked}
         onClose={() => setIsUnlockModalOpen(false)}
         onUnlock={handleUnlock}
       />
@@ -1023,21 +1035,24 @@ export function App() {
         onClose={() => setIsGuideOpen(false)}
       />
 
-      <OnboardingModal
-        isOpen={isOnboardingOpen}
-        settings={settings}
-        onComplete={(newSettings) => {
-          handleSaveSettings(newSettings);
-          localStorage.setItem('keepsake_onboarding_done', 'true');
-          localStorage.setItem('picturesofme_editor_unlocked', 'true');
-          setIsUnlocked(true);
-          setIsOnboardingOpen(false);
-        }}
-        onSkip={() => {
-          localStorage.setItem('keepsake_onboarding_done', 'true');
-          setIsOnboardingOpen(false);
-        }}
-      />
+      {!isSetupComplete && (
+        <OnboardingModal
+          isOpen={isOnboardingOpen}
+          settings={settings}
+          onComplete={(newSettings) => {
+            handleSaveSettings(newSettings);
+            localStorage.removeItem('keepsake_demo_mode');
+            localStorage.setItem('keepsake_onboarding_done', 'true');
+            localStorage.setItem('picturesofme_editor_unlocked', 'true');
+            setIsUnlocked(true);
+            setIsOnboardingOpen(false);
+          }}
+          onSkip={() => {
+            localStorage.setItem('keepsake_demo_mode', 'true');
+            setIsOnboardingOpen(false);
+          }}
+        />
+      )}
 
       {isWrappedOpen && (
         <Suspense fallback={null}>

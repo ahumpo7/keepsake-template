@@ -354,7 +354,7 @@ export const BucketFocusModal: React.FC<BucketFocusModalProps> = ({
               </div>
             </div>
 
-            {/* Status Switcher Footer (Stephanie & Andrew) */}
+            {/* Status Switcher Footer */}
             <div className="mt-4 pt-3 border-t border-stone-200 flex flex-col sm:flex-row items-center justify-between gap-2.5">
               <div className="text-[11px] font-bold text-stone-500">
                 {partner1} &amp; {partner2}'s Status:

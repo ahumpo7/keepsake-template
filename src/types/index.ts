@@ -70,11 +70,37 @@ export interface CoupleSettings {
   cloudinaryUploadPreset?: string;
   customTitle?: string;
   musicAutoPlay?: boolean;
+  /** Legacy plaintext passcode (kept only for backward compatibility before hashing) */
   passcode?: string;
+  /** SHA-256 hashed passphrase */
+  passcodeHash?: string;
+  /** When true, even viewing the scrapbook requires entering the passphrase */
+  requirePasscodeToView?: boolean;
+  /** True once initial onboarding & Supabase setup has been completed */
+  setupCompleted?: boolean;
   supabaseUrl?: string;
   supabaseAnonKey?: string;
   googleMapsApiKey?: string;
+  /** Currently selected board theme */
+  activeTheme?: BoardThemeId;
+  /** Year for which activeTheme was manually chosen (so upcoming yearly themes auto-activate on Jan 1) */
+  activeThemeYear?: number;
+  /** Scheduled themes per year (e.g. { 2027: 'starrynight', 2028: 'botanical' }) */
+  yearlyThemes?: Record<number, BoardThemeId>;
 }
+
+export type BoardThemeId =
+  | 'classic'
+  | 'synthwave80s'
+  | 'retro90s'
+  | 'starrynight'
+  | 'botanical'
+  | 'cozyautumn'
+  | 'coastalsummer'
+  | 'pasteldream'
+  | 'midnightnoir'
+  | 'artdecogold'
+  | 'cherryblossom';
 
 /**
  * Returns the two partner names from settings, defaulting to Partner 1 & Partner 2.
@@ -101,10 +127,8 @@ export type AppTab =
   | 'map' 
   | 'bucketlist' 
   | 'photobooth' 
-  | 'recipes' 
   | 'milestones' 
-  | 'roulette' 
-  | 'scavengerhunt';
+  | 'roulette';
 
 export type BucketListCategory = 
   | 'Restaurant'
@@ -135,169 +159,5 @@ export interface BucketListItem {
   googleMapsUrl?: string;
   rating?: number;
   sourceUrl?: string; // Optional link to Instagram Reel, TikTok, YouTube, blog post, or article
-}
-
-// --- Scavenger Hunt / Aisle Rivals Types ---
-
-export interface ScavengerPrompt {
-  id: string;
-  title: string;
-  icon: string;
-  category: string;
-  badge: string;
-  points: number;
-  description: string;
-  hint: string;
-  verificationCriteria: string;
-}
-
-export interface ScavengerTheme {
-  id: string;
-  name: string;
-  shortName: string;
-  subtitle: string;
-  icon: string;
-  accentColor: string;
-  badgeColor: string;
-  description: string;
-  coopOnly?: boolean;
-  prompts: ScavengerPrompt[];
-}
-
-export type ScavengerPlayer = 'Stephanie' | 'Andrew';
-
-export interface ScavengerSubmission {
-  id: string;
-  promptId: string;
-  promptTitle: string;
-  promptIcon: string;
-  player: ScavengerPlayer;
-  timestamp: number;
-  photoUrl: string;
-  defenseNote?: string;
-  status: 'pending' | 'approved' | 'rejected';
-  verifiedBy?: ScavengerPlayer;
-  verifiedAt?: number;
-  rejectionReason?: string;
-  pointsEarned: number;
-}
-
-export interface ScavengerMatchRecord {
-  id: string;
-  date: string;
-  timestamp: number;
-  themeId: string;
-  themeName: string;
-  winner: ScavengerPlayer | 'Tie';
-  stephanieScore: number;
-  andrewScore: number;
-  stephanieVerifiedCount: number;
-  andrewVerifiedCount: number;
-  targetGoal: number;
-  photos: {
-    player: ScavengerPlayer;
-    title: string;
-    photoUrl: string;
-    note?: string;
-  }[];
-}
-
-export interface ScavengerScoreboard {
-  stephanieWins: number;
-  andrewWins: number;
-  totalMatches: number;
-  matchHistory: ScavengerMatchRecord[];
-  lastUpdated: number;
-}
-
-export interface ScavengerGameState {
-  matchId: string;
-  themeId: string;
-  themeName: string;
-  targetGoal: number; // e.g. 5, 8, 10, 12 finds
-  status: 'lobby' | 'active' | 'completed';
-  winner?: ScavengerPlayer | 'Tie';
-  activePrompts: ScavengerPrompt[];
-  submissions: ScavengerSubmission[];
-  swappedPromptIds: {
-    Stephanie: string[];
-    Andrew: string[];
-  };
-  stephanieScore: number;
-  andrewScore: number;
-  stephanieVerifiedCount: number;
-  andrewVerifiedCount: number;
-  startedAt: number;
-  completedAt?: number;
-}
-
-export const INITIAL_SCOREBOARD: ScavengerScoreboard = {
-  stephanieWins: 0,
-  andrewWins: 1,
-  totalMatches: 1,
-  matchHistory: [
-    {
-      id: 'match-inaugural-01',
-      date: 'November 2026',
-      timestamp: 1731600000000,
-      themeId: 'supermarket',
-      themeName: 'Supermarket & Grocery (Walmart)',
-      winner: 'Andrew',
-      stephanieScore: 680,
-      andrewScore: 820,
-      stephanieVerifiedCount: 5,
-      andrewVerifiedCount: 6,
-      targetGoal: 6,
-      photos: []
-    }
-  ],
-  lastUpdated: Date.now()
-};
-
-export type RecipeCategory = 'all' | 'dinner' | 'dessert' | 'snack' | 'cocktail' | 'brunch';
-
-export interface RecipeIngredient {
-  id: string;
-  text: string;
-  checked?: boolean;
-}
-
-export interface RecipeComment {
-  id: string;
-  author: string; // 'Stephanie' | 'Andrew' | 'Both' | string
-  text: string;
-  createdAt: number;
-  rating?: number; // 1-5 stars
-  tag?: string; // e.g. "🤤 10/10 Must Repeat", "🍷 Date Night", etc.
-  photoUrl?: string; // Optional picture of the cooked meal
-}
-
-export interface RecipeStep {
-  id: string;
-  stepNumber: number;
-  instruction: string;
-  timerMinutes?: number;
-}
-
-export interface RecipeCard {
-  id: string;
-  title: string;
-  servings?: string;
-  prepTime?: string;
-  cookTime?: string;
-  category: RecipeCategory;
-  rating?: number; // overall / average rating 1-5
-  partnerRatings?: Record<string, number>; // e.g. { 'Stephanie': 5, 'Andrew': 5 }
-  comments?: RecipeComment[]; // Tasting notes and reviews
-  imageUrl?: string;
-  videoUrl?: string; // mp4, youtube, tiktok, instagram reel
-  sourceUrl?: string; // webpage / blog link
-  shoppingList: RecipeIngredient[];
-  steps: RecipeStep[];
-  notes?: string;
-  cookedCount?: number;
-  favorite?: boolean;
-  sharedBy?: string;
-  createdAt: number;
 }
 

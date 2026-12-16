@@ -1,5 +1,5 @@
 import { createClient, type SupabaseClient } from '@supabase/supabase-js';
-import type { Memory, CoupleSettings, BucketListItem, RecipeCard } from '../types';
+import type { Memory, CoupleSettings, BucketListItem } from '../types';
 import { getCanonicalSlotPositions } from '../utils/positionUtils';
 
 let cachedClient: SupabaseClient | null = null;
@@ -591,46 +591,6 @@ export async function saveCloudWallpaper(wallpaperId: string, settings?: CoupleS
     return !error;
   } catch (err) {
     console.warn('Error saving cloud wallpaper:', err);
-    return false;
-  }
-}
-
-// ================= RECIPES & TASTING NOTES CLOUD SYNC =================
-
-export async function fetchCloudRecipes(settings?: CoupleSettings): Promise<RecipeCard[] | null> {
-  const client = getSupabaseClient(settings);
-  if (!client) return null;
-
-  try {
-    const { data, error } = await client
-      .from('couple_memories')
-      .select('data')
-      .eq('id', 'recipes_global_data')
-      .maybeSingle();
-
-    if (!error && data?.data?.recipes && Array.isArray(data.data.recipes)) {
-      return data.data.recipes as RecipeCard[];
-    }
-    return null;
-  } catch (err) {
-    console.warn('Error fetching cloud recipes:', err);
-    return null;
-  }
-}
-
-export async function syncAllRecipesToCloud(recipes: RecipeCard[], settings?: CoupleSettings): Promise<boolean> {
-  const client = getSupabaseClient(settings);
-  if (!client || recipes.length === 0) return false;
-
-  try {
-    const { error } = await client.from('couple_memories').upsert({
-      id: 'recipes_global_data',
-      data: { recipes, updatedAt: Date.now() },
-      updated_at: new Date().toISOString(),
-    });
-    return !error;
-  } catch (err) {
-    console.warn('Error syncing recipes to cloud:', err);
     return false;
   }
 }

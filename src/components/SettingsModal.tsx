@@ -14,12 +14,15 @@ import {
   ExternalLink,
   Eye,
   EyeOff,
-  MapPin
+  MapPin,
+  Palette
 } from 'lucide-react';
-import type { Memory, CoupleSettings, Milestone } from '../types';
+import type { Memory, CoupleSettings, Milestone, BoardThemeId } from '../types';
 import { exportAllData, importAllData } from '../services/storageService';
 import { testCloudConnection } from '../services/cloudSync';
 import { useBodyScrollLock } from '../utils/scrollLock';
+import { BOARD_THEMES, getEasternYear, resolveActiveThemeId } from '../utils/yearTheme';
+import { hashPasscode, MIN_PASSPHRASE_LENGTH } from '../utils/passcode';
 
 interface SettingsModalProps {
   isOpen: boolean;
@@ -74,12 +77,26 @@ export const SettingsModal: React.FC<SettingsModalProps> = ({
   const [userName1, setUserName1] = useState(initPartner1);
   const [userName2, setUserName2] = useState(initPartner2);
   const [startDate, setStartDate] = useState(settings.startDate);
-  const [passcode, setPasscode] = useState(settings.passcode || '1234');
+  const [passcode, setPasscode] = useState('');
+  const [passcodeError, setPasscodeError] = useState('');
+  const [requirePasscodeToView, setRequirePasscodeToView] = useState(
+    Boolean(settings.requirePasscodeToView)
+  );
   const [showPasscode, setShowPasscode] = useState(false);
   const [cloudinaryCloudName, setCloudinaryCloudName] = useState(settings.cloudinaryCloudName || '');
   const [cloudinaryUploadPreset, setCloudinaryUploadPreset] = useState(settings.cloudinaryUploadPreset || '');
   const [googleMapsApiKey, setGoogleMapsApiKey] = useState(settings.googleMapsApiKey || '');
   
+  const currentYear = getEasternYear();
+  const nextYear = currentYear + 1;
+  const [themeTab, setThemeTab] = useState<'current' | 'upcoming'>('current');
+  const [selectedTheme, setSelectedTheme] = useState<BoardThemeId>(() =>
+    resolveActiveThemeId(settings, currentYear)
+  );
+  const [upcomingYearTheme, setUpcomingYearTheme] = useState<BoardThemeId>(
+    settings.yearlyThemes?.[nextYear] || 'classic'
+  );
+
   // Supabase Cloud Sync states
   const [supabaseUrl, setSupabaseUrl] = useState(settings.supabaseUrl || '');
   const [supabaseAnonKey, setSupabaseAnonKey] = useState(settings.supabaseAnonKey || '');
@@ -95,28 +112,50 @@ export const SettingsModal: React.FC<SettingsModalProps> = ({
     setUserName1(p1);
     setUserName2(p2);
     setStartDate(settings.startDate);
-    setPasscode(settings.passcode || '1234');
+    setPasscode('');
+    setPasscodeError('');
+    setRequirePasscodeToView(Boolean(settings.requirePasscodeToView));
     setCloudinaryCloudName(settings.cloudinaryCloudName || '');
     setCloudinaryUploadPreset(settings.cloudinaryUploadPreset || '');
     setGoogleMapsApiKey(settings.googleMapsApiKey || '');
     setSupabaseUrl(settings.supabaseUrl || '');
     setSupabaseAnonKey(settings.supabaseAnonKey || '');
+    setSelectedTheme(resolveActiveThemeId(settings, currentYear));
+    setUpcomingYearTheme(settings.yearlyThemes?.[nextYear] || 'classic');
     setCloudStatusMsg(null);
-  }, [isOpen, settings]);
+  }, [isOpen, settings, currentYear, nextYear]);
 
-  const handleSubmit = (e: React.FormEvent) => {
+  const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
+    const trimmedPass = passcode.trim();
+    if (trimmedPass && trimmedPass.length < MIN_PASSPHRASE_LENGTH) {
+      setPasscodeError(`Passphrase must be at least ${MIN_PASSPHRASE_LENGTH} characters.`);
+      return;
+    }
+
+    const nextPasscodeHash = trimmedPass
+      ? await hashPasscode(trimmedPass)
+      : settings.passcodeHash;
+
     onSaveSettings({
       ...settings,
       userName1: userName1.trim() || 'Partner 1',
       userName2: userName2.trim() || 'Partner 2',
       startDate,
-      passcode: passcode.trim() || '1234',
+      passcode: nextPasscodeHash ? undefined : settings.passcode || '1234',
+      passcodeHash: nextPasscodeHash,
+      requirePasscodeToView,
       cloudinaryCloudName: cloudinaryCloudName.trim(),
       cloudinaryUploadPreset: cloudinaryUploadPreset.trim(),
       supabaseUrl: supabaseUrl.trim(),
       supabaseAnonKey: supabaseAnonKey.trim(),
       googleMapsApiKey: googleMapsApiKey.trim(),
+      activeTheme: selectedTheme,
+      activeThemeYear: currentYear,
+      yearlyThemes: {
+        ...(settings.yearlyThemes || {}),
+        [nextYear]: upcomingYearTheme,
+      },
     });
     onClose();
   };
@@ -246,18 +285,102 @@ export const SettingsModal: React.FC<SettingsModalProps> = ({
             />
           </div>
 
-          {/* Couple Passcode */}
-          <div>
+          {/* Board Theme & Upcoming Year Theme */}
+          <div className="p-3.5 bg-white rounded-2xl border border-stone-200 space-y-3">
+            <div className="flex items-center justify-between gap-2 flex-wrap">
+              <div className="flex items-center gap-1.5">
+                <Palette className="w-4 h-4 text-rose-500" />
+                <span className="text-xs font-bold text-stone-800 uppercase tracking-wider">
+                  Board Theme
+                </span>
+              </div>
+              <div className="inline-flex rounded-xl bg-stone-100 p-0.5 text-[11px] font-bold">
+                <button
+                  type="button"
+                  onClick={() => setThemeTab('current')}
+                  className={`px-2.5 py-1 rounded-lg transition-all cursor-pointer ${
+                    themeTab === 'current'
+                      ? 'bg-white text-stone-900 shadow-2xs'
+                      : 'text-stone-500 hover:text-stone-800'
+                  }`}
+                >
+                  Current ({currentYear})
+                </button>
+                <button
+                  type="button"
+                  onClick={() => setThemeTab('upcoming')}
+                  className={`px-2.5 py-1 rounded-lg transition-all cursor-pointer ${
+                    themeTab === 'upcoming'
+                      ? 'bg-white text-stone-900 shadow-2xs'
+                      : 'text-stone-500 hover:text-stone-800'
+                  }`}
+                >
+                  Upcoming ({nextYear})
+                </button>
+              </div>
+            </div>
+
+            <p className="text-[11px] text-stone-500 leading-relaxed">
+              {themeTab === 'current'
+                ? `Choose the active look for your ${currentYear} scrapbook board.`
+                : `Schedule the theme that automatically activates on January 1, ${nextYear}.`}
+            </p>
+
+            <div className="grid grid-cols-2 sm:grid-cols-3 gap-1.5 max-h-48 overflow-y-auto pr-1">
+              {BOARD_THEMES.map((theme) => {
+                const activeValue = themeTab === 'current' ? selectedTheme : upcomingYearTheme;
+                const isSelected = activeValue === theme.id;
+                return (
+                  <button
+                    key={theme.id}
+                    type="button"
+                    onClick={() => {
+                      if (themeTab === 'current') {
+                        setSelectedTheme(theme.id);
+                      } else {
+                        setUpcomingYearTheme(theme.id);
+                      }
+                    }}
+                    className={`p-2 rounded-xl border text-left transition-all cursor-pointer flex items-center gap-2 ${
+                      isSelected
+                        ? 'bg-rose-50 border-rose-400 ring-1 ring-rose-300'
+                        : 'bg-stone-50/70 border-stone-200 hover:border-stone-300'
+                    }`}
+                  >
+                    <span
+                      className="w-7 h-7 rounded-lg shrink-0 border border-black/10 flex items-center justify-center text-sm"
+                      style={{ background: theme.previewGradient }}
+                    >
+                      {theme.emoji}
+                    </span>
+                    <span className="text-[11px] font-bold text-stone-800 truncate">{theme.name}</span>
+                  </button>
+                );
+              })}
+            </div>
+          </div>
+
+          {/* Couple Passphrase & Private Mode */}
+          <div className="space-y-2.5">
             <label className="block text-xs font-bold text-stone-700 mb-1 uppercase tracking-wider flex items-center justify-between">
-              <span>Secret Couple Passcode</span>
-              <span className="text-[10px] text-stone-400 font-normal">Locks editing &amp; settings from visitors</span>
+              <span>Secret Couple Passphrase</span>
+              <span className="text-[10px] text-stone-400 font-normal">
+                {settings.passcodeHash ? 'SHA-256 protected • leave blank to keep current' : '8+ characters recommended'}
+              </span>
             </label>
             <div className="relative">
               <input
                 type={showPasscode ? 'text' : 'password'}
                 value={passcode}
-                onChange={(e) => setPasscode(e.target.value)}
-                placeholder="Enter secret passcode"
+                onChange={(e) => {
+                  setPasscode(e.target.value);
+                  if (passcodeError) setPasscodeError('');
+                }}
+                placeholder={
+                  settings.passcodeHash
+                    ? 'Enter new passphrase to change (8+ chars)'
+                    : 'Set a secret passphrase (8+ chars)'
+                }
                 className="w-full pl-3 pr-10 py-2 text-xs bg-white border border-stone-200 rounded-xl focus:outline-hidden focus:ring-2 focus:ring-rose-400 font-mono font-bold"
               />
               <button
@@ -268,6 +391,25 @@ export const SettingsModal: React.FC<SettingsModalProps> = ({
                 {showPasscode ? <EyeOff className="w-3.5 h-3.5" /> : <Eye className="w-3.5 h-3.5" />}
               </button>
             </div>
+            {passcodeError && (
+              <p className="text-[11px] font-bold text-red-600">{passcodeError}</p>
+            )}
+            <label className="flex items-start gap-2.5 p-2.5 rounded-xl bg-white border border-stone-200 cursor-pointer">
+              <input
+                type="checkbox"
+                checked={requirePasscodeToView}
+                onChange={(e) => setRequirePasscodeToView(e.target.checked)}
+                className="mt-0.5 accent-rose-500"
+              />
+              <div>
+                <span className="text-xs font-bold text-stone-800 block">
+                  Private Mode (Require passphrase to view)
+                </span>
+                <span className="text-[11px] text-stone-500">
+                  Locks the entire site behind the passphrase screen for visitors.
+                </span>
+              </div>
+            </label>
           </div>
 
           {/* ================= LIVE CLOUD SYNC (SUPABASE) ================= */}

@@ -106,18 +106,13 @@ export async function saveMemories(memories: Memory[]): Promise<void> {
 
 // --- Settings Management ---
 
-export function ensureStephanieFirst(settings: CoupleSettings): CoupleSettings {
-  return settings;
-}
-
 export function getStoredSettingsSync(): CoupleSettings {
   try {
     const raw = localStorage.getItem(STORAGE_KEYS.SETTINGS);
     if (!raw) {
       return initialSettings;
     }
-    const parsed = { ...initialSettings, ...JSON.parse(raw) };
-    return ensureStephanieFirst(parsed);
+    return { ...initialSettings, ...JSON.parse(raw) };
   } catch (err) {
     return initialSettings;
   }
@@ -127,8 +122,7 @@ export async function loadAllSettings(): Promise<CoupleSettings> {
   try {
     const idbSettings = await getSettingsFromIndexedDB();
     if (idbSettings) {
-      const merged = { ...initialSettings, ...idbSettings };
-      return ensureStephanieFirst(merged);
+      return { ...initialSettings, ...idbSettings };
     }
     return getStoredSettingsSync();
   } catch (err) {
