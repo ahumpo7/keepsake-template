@@ -132,17 +132,32 @@ export function App() {
   const is80sTheme = activeTheme.id === 'synthwave80s';
   const isDarkTheme = activeTheme.isDark;
 
+  const isPublicDemoSite = useMemo(() => {
+    if (import.meta.env.VITE_DEMO_MODE === 'true') return true;
+    if (typeof window !== 'undefined') {
+      return new URLSearchParams(window.location.search).get('demo') === '1';
+    }
+    return false;
+  }, []);
+
   const isSetupComplete = Boolean(
-    settings.setupCompleted ||
+    isPublicDemoSite ||
+      settings.setupCompleted ||
       (settings.userName1 && settings.userName1 !== 'Partner 1') ||
       (typeof window !== 'undefined' &&
         localStorage.getItem('keepsake_onboarding_done') === 'true' &&
         Boolean(getSupabaseConfig(settings)))
   );
-  const isDemoMode = !isSetupComplete;
+  const isDemoMode = !isPublicDemoSite && !isSetupComplete;
 
   const [isOnboardingOpen, setIsOnboardingOpen] = useState<boolean>(() => {
     if (typeof window === 'undefined') return false;
+    if (
+      import.meta.env.VITE_DEMO_MODE === 'true' ||
+      new URLSearchParams(window.location.search).get('demo') === '1'
+    ) {
+      return false;
+    }
     const s = getStoredSettingsSync();
     const done = Boolean(
       s.setupCompleted ||
@@ -196,12 +211,12 @@ export function App() {
     };
   }, [activeTheme, isDarkTheme, isHolidayMode]);
 
-  // Couple Unlock (Editor vs Viewer Mode — disabled in uneditable Demo Mode)
+  // Couple Unlock (Editor vs Viewer Mode — disabled in uneditable Demo Mode, unlocked in Public Interactive Demo)
   const [rawUnlocked, setIsUnlocked] = useState<boolean>(() => {
     if (typeof window === 'undefined') return false;
     return localStorage.getItem('picturesofme_editor_unlocked') === 'true';
   });
-  const isUnlocked = isDemoMode ? false : rawUnlocked;
+  const isUnlocked = isPublicDemoSite ? true : isDemoMode ? false : rawUnlocked;
 
   const openUnlockOrSetup = () => {
     if (isDemoMode) {
@@ -858,6 +873,21 @@ export function App() {
         activeTheme={activeTheme}
         isHolidayMode={isHolidayMode}
       />
+
+      {/* Public Interactive Live Demo Banner (VITE_DEMO_MODE=true or ?demo=1) */}
+      {isPublicDemoSite && (
+        <div className="bg-gradient-to-r from-indigo-600 via-purple-600 to-rose-500 text-white px-3 py-2 text-xs font-bold flex items-center justify-center gap-3 flex-wrap shadow-sm">
+          <span>✨ Live Interactive Demo — Drag Polaroids, scratch love notes, switch themes &amp; test everything!</span>
+          <a
+            href="https://github.com/ahumpo7/keepsake-template"
+            target="_blank"
+            rel="noopener noreferrer"
+            className="px-3 py-1 rounded-full bg-white text-indigo-700 hover:bg-indigo-50 font-extrabold text-[11px] shadow-xs transition-colors"
+          >
+            Host Your Own Free Copy →
+          </a>
+        </div>
+      )}
 
       {/* Uneditable Demo Mode Banner (hidden permanently once setup is complete) */}
       {isDemoMode && (

@@ -22,7 +22,7 @@ A cozy, interactive digital scrapbook, **Love Map**, **Photo Booth**, **Bucket L
 ### 2. Connect Free Cloud Sync (Optional, for Multi-Device Sync)
 1. Create a free project at [supabase.com](https://supabase.com).
 2. Open **SQL Editor** → paste the contents of [`supabase_setup.sql`](./supabase_setup.sql) → click **Run**.
-3. Copy your **Project URL** and **Anon / Publishable Key** from **Project Settings → API**.
+3. Copy your **Project URL** from **Project Settings → Data API** and your **Anon / Publishable Key** from **Project Settings → API Keys**.
 4. Paste them into the **Setup Wizard** (or **Settings** inside the app), or set `VITE_SUPABASE_URL` and `VITE_SUPABASE_ANON_KEY` in your hosting environment variables (see `.env.example`).
 
 ---

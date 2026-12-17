@@ -364,7 +364,7 @@ export const OnboardingModal: React.FC<OnboardingModalProps> = ({
                       In the left sidebar, open <strong>SQL Editor</strong> → click <strong>+ New query</strong>, paste the SQL below, and click <strong>Run</strong>.
                     </li>
                     <li>
-                      Go to <strong>Project Settings (⚙️) → API</strong> (or <strong>Data API / API Keys</strong>) and copy your <strong>Project URL</strong> and <strong>anon / publishable key</strong> into the boxes below.
+                      Go to <strong>Project Settings (⚙️) → Data API</strong> for your <strong>Project URL</strong> (or <code>https://&lt;project-id&gt;.supabase.co</code>) and <strong>API Keys</strong> for your <strong>anon / publishable key</strong>, then paste them below.
                     </li>
                   </ol>
 
