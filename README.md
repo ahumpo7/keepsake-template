@@ -13,6 +13,8 @@ A cozy, interactive digital scrapbook, **Love Map**, **Photo Booth**, **Bucket L
 
 ## 🚀 Host Your Own in 5 Minutes (Free)
 
+**[✨ Try the Live Interactive Demo →](https://keepsakes-demo.vercel.app)**
+
 [![Deploy with Vercel](https://vercel.com/button)](https://vercel.com/new/clone?repository-url=https%3A%2F%2Fgithub.com%2Fkeepsake-scrapbook%2Fkeepsake-template)
 
 ### 1. Deploy the Website (Vercel or Netlify)
