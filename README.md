@@ -19,7 +19,7 @@ A cozy, interactive digital scrapbook, **Love Map**, **Photo Booth**, **Bucket L
 1. Click **Deploy with Vercel** above (or import this repo into [Vercel](https://vercel.com) / [Netlify](https://netlify.com) with framework preset **Vite**, build command `npm run build`, output directory `dist`).
 2. Open your new site URL — the **First-Time Setup Wizard** will greet you!
 
-### 2. Connect Free Cloud Sync (Optional, for Multi-Device Sync)
+### 2. Connect Free Cloud Sync (Required for Multi-Device Sync)
 1. Create a free project at [supabase.com](https://supabase.com).
 2. Open **SQL Editor** → paste the contents of [`supabase_setup.sql`](./supabase_setup.sql) → click **Run**.
 3. Copy your **Project URL** from **Project Settings → Data API** and your **Anon / Publishable Key** from **Project Settings → API Keys**.
@@ -34,4 +34,4 @@ npm install
 npm run dev
 ```
 
-Default editor passcode before onboarding: `1234` (you can change it anytime in Setup or Settings).
+During first-time setup, you’ll create your own **8+ character secret passphrase** (stored as a SHA-256 hash) and can optionally enable **Private Mode** to lock viewing too. If you click **Explore Demo**, the board stays in read-only mode until setup is completed.
