@@ -867,8 +867,24 @@ export function App() {
   const handleOpenPhotoboothForMemory = (memoryId: string) => {
     setPhotoboothInitialMemoryId(memoryId);
     setActiveTab('photobooth');
-    window.scrollTo({ top: 0, behavior: 'smooth' });
   };
+
+  // Reset scroll to top whenever switching tabs (including after mobile drawer scroll-lock cleanup)
+  useEffect(() => {
+    if (typeof window === 'undefined') return;
+    const resetScroll = () => {
+      window.scrollTo({ top: 0, left: 0, behavior: 'auto' });
+      document.documentElement.scrollTop = 0;
+      document.body.scrollTop = 0;
+    };
+    resetScroll();
+    const raf = requestAnimationFrame(resetScroll);
+    const timer = setTimeout(resetScroll, 60);
+    return () => {
+      cancelAnimationFrame(raf);
+      clearTimeout(timer);
+    };
+  }, [activeTab]);
 
   const isPrivateLocked = Boolean(settings.requirePasscodeToView) && !isUnlocked && !isOnboardingOpen;
 
