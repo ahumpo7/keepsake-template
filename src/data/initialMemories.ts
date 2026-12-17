@@ -25,8 +25,14 @@ export const initialMemories: Memory[] = [
     photos: [
       {
         id: 'p-sample-1',
-        url: 'https://images.unsplash.com/photo-1511920170033-f8396924c348?auto=format&fit=crop&w=1000&q=80',
+        url: './demo/coffee-1.jpg',
         caption: 'Two iced lattes and hours of talking',
+        filter: 'warm',
+      },
+      {
+        id: 'p-sample-1b',
+        url: './demo/coffee-2.jpg',
+        caption: 'Morning coffeehouse selfie outside',
         filter: 'warm',
       },
     ],
@@ -53,8 +59,14 @@ export const initialMemories: Memory[] = [
     photos: [
       {
         id: 'p-sample-2',
-        url: 'https://images.unsplash.com/photo-1518199266791-5375a83190b7?auto=format&fit=crop&w=1000&q=80',
-        caption: 'Golden hour views',
+        url: './demo/picnic-1.jpg',
+        caption: 'Strawberries and golden hour on the blanket',
+        filter: 'sunset',
+      },
+      {
+        id: 'p-sample-2b',
+        url: './demo/picnic-2.jpg',
+        caption: 'Watching the sky turn pink and gold',
         filter: 'sunset',
       },
     ],
@@ -83,8 +95,14 @@ export const initialMemories: Memory[] = [
     photos: [
       {
         id: 'p-sample-3',
-        url: 'https://images.unsplash.com/photo-1511512578047-dfb367046420?auto=format&fit=crop&w=1000&q=80',
+        url: './demo/arcade-1.jpg',
         caption: 'Rematch at skee-ball!',
+        filter: 'vintage',
+      },
+      {
+        id: 'p-sample-3b',
+        url: './demo/arcade-2.jpg',
+        caption: 'Waffle cones and our arcade prize on the pier',
         filter: 'vintage',
       },
     ],
