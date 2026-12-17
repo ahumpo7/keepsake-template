@@ -749,14 +749,39 @@ export function App() {
 
   // Handlers for Settings & Milestones
   const handleSaveSettings = async (newSettings: CoupleSettings) => {
+    const oldP1 = settings.userName1?.trim() || 'Partner 1';
+    const oldP2 = settings.userName2?.trim() || 'Partner 2';
+    const newP1 = newSettings.userName1?.trim() || 'Partner 1';
+    const newP2 = newSettings.userName2?.trim() || 'Partner 2';
+
+    let nextMemories = memories;
+    if (oldP1 !== newP1 || oldP2 !== newP2) {
+      let changed = false;
+      nextMemories = memories.map((m) => {
+        if (m.writtenBy === oldP1 || m.writtenBy === 'Partner 1') {
+          changed = true;
+          return { ...m, writtenBy: newP1 };
+        }
+        if (m.writtenBy === oldP2 || m.writtenBy === 'Partner 2') {
+          changed = true;
+          return { ...m, writtenBy: newP2 };
+        }
+        return m;
+      });
+      if (changed) {
+        setMemories(nextMemories);
+        await saveMemories(nextMemories);
+      }
+    }
+
     setSettings(newSettings);
     await saveSettings(newSettings);
 
     // If cloud is configured, sync settings and push memories up to cloud
     if (getSupabaseConfig(newSettings)) {
       await saveCloudSettings(newSettings);
-      if (memories.length > 0) {
-        await syncAllMemoriesToCloud(memories, newSettings);
+      if (nextMemories.length > 0) {
+        await syncAllMemoriesToCloud(nextMemories, newSettings);
       }
     }
   };
