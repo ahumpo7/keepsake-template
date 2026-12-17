@@ -22,69 +22,75 @@ export const ScratchCard: React.FC<ScratchCardProps> = ({
   const [isRevealed, setIsRevealed] = useState(memory.isSecretScratched || false);
   const [scratchPercent, setScratchPercent] = useState(0);
   const isDrawingRef = useRef(false);
+  const revealedRef = useRef(memory.isSecretScratched || false);
+  const lastPointRef = useRef<{ x: number; y: number } | null>(null);
 
   useEffect(() => {
     if (isRevealed) return;
 
     const canvas = canvasRef.current;
     if (!canvas) return;
-    const ctx = canvas.getContext('2d');
+    const ctx = canvas.getContext('2d', { willReadFrequently: true });
     if (!ctx) return;
 
-    // Set canvas dimensions matching container
-    const width = canvas.offsetWidth;
-    const height = canvas.offsetHeight;
-    canvas.width = width;
-    canvas.height = height;
+    let width = 0;
+    let height = 0;
+    let rafId = 0;
 
-    // Draw shimmering foil overlay (metallic rose gold)
-    const gradient = ctx.createLinearGradient(0, 0, width, height);
-    gradient.addColorStop(0, '#f472b6');
-    gradient.addColorStop(0.3, '#fb7185');
-    gradient.addColorStop(0.5, '#fde047');
-    gradient.addColorStop(0.7, '#fb7185');
-    gradient.addColorStop(1, '#ec4899');
-    ctx.fillStyle = gradient;
-    ctx.fillRect(0, 0, width, height);
-
-    // Add playful text pattern onto foil
-    ctx.fillStyle = 'rgba(255, 255, 255, 0.4)';
-    ctx.font = 'bold 16px sans-serif';
-    ctx.textAlign = 'center';
-    ctx.fillText('✨ Scratch with mouse or finger to reveal ✨', width / 2, height / 2 - 10);
-    ctx.font = '24px sans-serif';
-    ctx.fillText('💖 💖 💖', width / 2, height / 2 + 25);
-
-    // Scratching logic
-    const scratch = (clientX: number, clientY: number) => {
+    const initCanvas = () => {
       const rect = canvas.getBoundingClientRect();
-      const x = clientX - rect.left;
-      const y = clientY - rect.top;
+      width = Math.round(rect.width || canvas.offsetWidth);
+      height = Math.round(rect.height || canvas.offsetHeight);
+      if (width <= 0 || height <= 0) {
+        rafId = requestAnimationFrame(initCanvas);
+        return;
+      }
 
-      ctx.globalCompositeOperation = 'destination-out';
-      ctx.beginPath();
-      ctx.arc(x, y, 24, 0, Math.PI * 2);
-      ctx.fill();
+      canvas.width = width;
+      canvas.height = height;
 
-      // Check scratched percentage periodically
-      calculatePercent();
+      // Draw shimmering foil overlay (metallic rose gold)
+      const gradient = ctx.createLinearGradient(0, 0, width, height);
+      gradient.addColorStop(0, '#f472b6');
+      gradient.addColorStop(0.3, '#fb7185');
+      gradient.addColorStop(0.5, '#fde047');
+      gradient.addColorStop(0.7, '#fb7185');
+      gradient.addColorStop(1, '#ec4899');
+      ctx.globalCompositeOperation = 'source-over';
+      ctx.fillStyle = gradient;
+      ctx.fillRect(0, 0, width, height);
+
+      // Add playful text pattern onto foil
+      ctx.fillStyle = 'rgba(255, 255, 255, 0.45)';
+      ctx.font = 'bold 15px sans-serif';
+      ctx.textAlign = 'center';
+      ctx.fillText('✨ Scratch with mouse or finger to reveal ✨', width / 2, height / 2 - 10);
+      ctx.font = '24px sans-serif';
+      ctx.fillText('💖 💖 💖', width / 2, height / 2 + 25);
     };
 
-    const calculatePercent = () => {
-      const imgData = ctx.getImageData(0, 0, width, height);
-      let transparentPixels = 0;
-      const totalPixels = imgData.data.length / 4;
+    initCanvas();
 
-      for (let i = 3; i < imgData.data.length; i += 4 * 16) {
-        if (imgData.data[i] === 0) {
-          transparentPixels += 16;
+    const calculatePercent = () => {
+      if (width <= 0 || height <= 0 || revealedRef.current) return;
+      const imgData = ctx.getImageData(0, 0, width, height);
+      let transparentSamples = 0;
+      let totalSamples = 0;
+
+      for (let i = 3; i < imgData.data.length; i += 4 * 8) {
+        totalSamples++;
+        if (imgData.data[i] < 128) {
+          transparentSamples++;
         }
       }
 
-      const percent = Math.min(100, Math.round((transparentPixels / totalPixels) * 100));
+      if (totalSamples === 0) return;
+      const percent = Math.min(100, Math.round((transparentSamples / totalSamples) * 100));
       setScratchPercent(percent);
 
-      if (percent > 45 && !isRevealed) {
+      if (percent >= 85 && !revealedRef.current) {
+        revealedRef.current = true;
+        setScratchPercent(100);
         setIsRevealed(true);
         onScratchedComplete(memory.id);
         confetti({
@@ -96,9 +102,38 @@ export const ScratchCard: React.FC<ScratchCardProps> = ({
       }
     };
 
+    // Scratching logic with continuous stroke interpolation
+    const scratch = (clientX: number, clientY: number) => {
+      if (width <= 0 || height <= 0 || revealedRef.current) return;
+      const rect = canvas.getBoundingClientRect();
+      if (rect.width <= 0 || rect.height <= 0) return;
+      const x = ((clientX - rect.left) / rect.width) * width;
+      const y = ((clientY - rect.top) / rect.height) * height;
+
+      ctx.globalCompositeOperation = 'destination-out';
+      ctx.lineCap = 'round';
+      ctx.lineJoin = 'round';
+      ctx.lineWidth = 48;
+
+      if (lastPointRef.current) {
+        ctx.beginPath();
+        ctx.moveTo(lastPointRef.current.x, lastPointRef.current.y);
+        ctx.lineTo(x, y);
+        ctx.stroke();
+      } else {
+        ctx.beginPath();
+        ctx.arc(x, y, 24, 0, Math.PI * 2);
+        ctx.fill();
+      }
+      lastPointRef.current = { x, y };
+
+      calculatePercent();
+    };
+
     // Mouse handlers
     const handleMouseDown = (e: MouseEvent) => {
       isDrawingRef.current = true;
+      lastPointRef.current = null;
       scratch(e.clientX, e.clientY);
     };
 
@@ -109,11 +144,14 @@ export const ScratchCard: React.FC<ScratchCardProps> = ({
 
     const handleMouseUp = () => {
       isDrawingRef.current = false;
+      lastPointRef.current = null;
     };
 
     // Touch handlers
     const handleTouchStart = (e: TouchEvent) => {
+      e.preventDefault();
       isDrawingRef.current = true;
+      lastPointRef.current = null;
       if (e.touches[0]) {
         scratch(e.touches[0].clientX, e.touches[0].clientY);
       }
@@ -121,6 +159,7 @@ export const ScratchCard: React.FC<ScratchCardProps> = ({
 
     const handleTouchMove = (e: TouchEvent) => {
       if (!isDrawingRef.current) return;
+      e.preventDefault();
       if (e.touches[0]) {
         scratch(e.touches[0].clientX, e.touches[0].clientY);
       }
@@ -128,17 +167,19 @@ export const ScratchCard: React.FC<ScratchCardProps> = ({
 
     const handleTouchEnd = () => {
       isDrawingRef.current = false;
+      lastPointRef.current = null;
     };
 
     canvas.addEventListener('mousedown', handleMouseDown);
     window.addEventListener('mousemove', handleMouseMove);
     window.addEventListener('mouseup', handleMouseUp);
 
-    canvas.addEventListener('touchstart', handleTouchStart);
-    window.addEventListener('touchmove', handleTouchMove);
+    canvas.addEventListener('touchstart', handleTouchStart, { passive: false });
+    window.addEventListener('touchmove', handleTouchMove, { passive: false });
     window.addEventListener('touchend', handleTouchEnd);
 
     return () => {
+      if (rafId) cancelAnimationFrame(rafId);
       canvas.removeEventListener('mousedown', handleMouseDown);
       window.removeEventListener('mousemove', handleMouseMove);
       window.removeEventListener('mouseup', handleMouseUp);
@@ -147,7 +188,7 @@ export const ScratchCard: React.FC<ScratchCardProps> = ({
       window.removeEventListener('touchmove', handleTouchMove);
       window.removeEventListener('touchend', handleTouchEnd);
     };
-  }, [isRevealed, memory.id]);
+  }, [isRevealed, memory.id, onScratchedComplete]);
 
   const secretText = memory.secretNote || 'I love every single second I get to spend with you.';
   const noteSizeClass =
