@@ -413,7 +413,7 @@ export const OnboardingModal: React.FC<OnboardingModalProps> = ({
                     </button>
 
                     <a
-                      href="https://github.com/ahumpo7/keepsake-template#readme"
+                      href="https://github.com/keepsake-scrapbook/keepsake-template#readme"
                       target="_blank"
                       rel="noopener noreferrer"
                       className="inline-flex items-center gap-1 text-[11px] font-bold text-emerald-700 hover:text-emerald-900 underline"

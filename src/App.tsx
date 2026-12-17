@@ -903,7 +903,7 @@ export function App() {
         <div className="bg-gradient-to-r from-indigo-600 via-purple-600 to-rose-500 text-white px-3 py-2 text-xs font-bold flex items-center justify-center gap-3 flex-wrap shadow-sm">
           <span>✨ Live Interactive Demo — Drag Polaroids, scratch love notes, switch themes &amp; test everything!</span>
           <a
-            href="https://github.com/ahumpo7/keepsake-template"
+            href="https://github.com/keepsake-scrapbook/keepsake-template"
             target="_blank"
             rel="noopener noreferrer"
             className="px-3 py-1 rounded-full bg-white text-indigo-700 hover:bg-indigo-50 font-extrabold text-[11px] shadow-xs transition-colors"

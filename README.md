@@ -13,7 +13,7 @@ A cozy, interactive digital scrapbook, **Love Map**, **Photo Booth**, **Bucket L
 
 ## 🚀 Host Your Own in 5 Minutes (Free)
 
-[![Deploy with Vercel](https://vercel.com/button)](https://vercel.com/new/clone?repository-url=https%3A%2F%2Fgithub.com%2Fahumpo7%2Fkeepsake-template)
+[![Deploy with Vercel](https://vercel.com/button)](https://vercel.com/new/clone?repository-url=https%3A%2F%2Fgithub.com%2Fkeepsake-scrapbook%2Fkeepsake-template)
 
 ### 1. Deploy the Website (Vercel or Netlify)
 1. Click **Deploy with Vercel** above (or import this repo into [Vercel](https://vercel.com) / [Netlify](https://netlify.com) with framework preset **Vite**, build command `npm run build`, output directory `dist`).
