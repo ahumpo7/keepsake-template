@@ -198,8 +198,8 @@ export const Header: React.FC<HeaderProps> = ({
         )}
         <div className="max-w-7xl mx-auto px-3 sm:px-6 lg:px-8">
           {/* Top Bar: Title, Live Status, Wrapped & Actions */}
-          <div className={`flex flex-row items-center justify-between py-2 sm:py-3 gap-2 border-b ${isDarkTheme ? 'border-white/15' : 'border-stone-100'}`}>
-            <div className="flex items-center gap-2 sm:gap-3 min-w-0">
+          <div className={`flex flex-col sm:flex-row sm:items-center sm:justify-between py-2 sm:py-3 gap-2 border-b ${isDarkTheme ? 'border-white/15' : 'border-stone-100'}`}>
+            <div className="flex items-center gap-2 sm:gap-3 min-w-0 w-full sm:w-auto">
               <div className="relative group shrink-0">
                 <div className={`w-8 h-8 sm:w-11 sm:h-11 rounded-xl sm:rounded-2xl flex items-center justify-center text-white shadow-md transform group-hover:scale-105 transition-transform duration-300 ${
                   is80sTheme
@@ -214,9 +214,9 @@ export const Header: React.FC<HeaderProps> = ({
                 </span>
               </div>
 
-              <div className="min-w-0">
-                <div className="flex items-center gap-1.5 sm:gap-2">
-                  <h1 className={`text-base sm:text-2xl font-bold tracking-tight flex items-center gap-1 truncate ${activeTheme?.titleClass ? activeTheme.titleClass : isDarkTheme ? 'text-white font-serif' : 'text-stone-900 font-serif'}`}>
+              <div className="min-w-0 flex-1">
+                <div className="flex items-center gap-1.5 sm:gap-2 flex-wrap sm:flex-nowrap">
+                  <h1 className={`text-lg sm:text-2xl font-bold tracking-tight flex items-center gap-1 flex-wrap sm:flex-nowrap sm:truncate ${activeTheme?.titleClass ? activeTheme.titleClass : isDarkTheme ? 'text-white font-serif' : 'text-stone-900 font-serif'}`}>
                     <span>{partner1}</span>
                     <Heart className={`w-3.5 h-3.5 sm:w-5 sm:h-5 animate-pulse shrink-0 ${is80sTheme ? 'text-fuchsia-400 fill-fuchsia-400' : 'text-rose-500 fill-rose-500'}`} />
                     <span>{partner2}</span>
@@ -284,7 +284,7 @@ export const Header: React.FC<HeaderProps> = ({
             </div>
 
             {/* Action buttons */}
-            <div className="flex items-center gap-1 sm:gap-2 shrink-0">
+            <div className="flex items-center justify-end gap-1.5 sm:gap-2 shrink-0 flex-wrap">
               {/* Spotify-style Date Wrapped Movie Recap */}
               {onOpenWrapped && (
                 <button

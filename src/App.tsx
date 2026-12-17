@@ -44,7 +44,7 @@ const BucketList = lazy(() => import('./components/BucketList').then((m) => ({ d
 const DateWrappedModal = lazy(() => import('./components/DateWrappedModal').then((m) => ({ default: m.DateWrappedModal })));
 import { parseLocalDate } from './utils/dateUtils';
 import { getCanonicalSlotPositions } from './utils/positionUtils';
-import { ALL_THEME_BODY_CLASSES, getEasternYear, getThemeById, isHoliday2026Active, resolveActiveThemeId } from './utils/yearTheme';
+import { ALL_THEME_BODY_CLASSES, getEasternYear, getThemeById, isDateWrappedAvailable, isHoliday2026Active, resolveActiveThemeId } from './utils/yearTheme';
 import { verifyPasscode } from './utils/passcode';
 import { SnowfallOverlay } from './components/SnowfallOverlay';
 import { AddMemoryModal } from './components/AddMemoryModal';
@@ -127,6 +127,7 @@ export function App() {
   // Active board theme & seasonal holiday mode
   const [currentYear, setCurrentYear] = useState<number>(() => getEasternYear());
   const [isHolidayMode, setIsHolidayMode] = useState<boolean>(() => isHoliday2026Active());
+  const [isMovieAvailable, setIsMovieAvailable] = useState<boolean>(() => isDateWrappedAvailable());
   const activeTheme = useMemo(
     () => getThemeById(resolveActiveThemeId(settings, currentYear)),
     [settings, currentYear]
@@ -186,6 +187,7 @@ export function App() {
         return nextYear;
       });
       setIsHolidayMode(nextHoliday);
+      setIsMovieAvailable(isDateWrappedAvailable());
     };
 
     const timer = setInterval(syncTimeFlags, 15000);
@@ -888,7 +890,7 @@ export function App() {
           }
         }}
         onOpenGuide={() => setIsGuideOpen(true)}
-        onOpenWrapped={() => setIsWrappedOpen(true)}
+        onOpenWrapped={isMovieAvailable ? () => setIsWrappedOpen(true) : undefined}
         memoriesCount={memories.length}
         isCloudConnected={isCloudConnected}
         isUnlocked={isUnlocked}
@@ -1108,7 +1110,7 @@ export function App() {
         />
       )}
 
-      {isWrappedOpen && (
+      {isMovieAvailable && isWrappedOpen && (
         <Suspense fallback={null}>
           <DateWrappedModal
             isOpen={isWrappedOpen}

@@ -256,6 +256,15 @@ export function isHoliday2026Active(): boolean {
   return month === 12;
 }
 
+/**
+ * Date Wrapped ("Our Movie") is disabled for Dec 2026 and will
+ * automatically unlock every December starting December 2027.
+ */
+export function isDateWrappedAvailable(): boolean {
+  const { year, month } = getEasternDateParts();
+  return month === 12 && year >= 2027;
+}
+
 export function getHolidayCountdownText(): string | null {
   const { year, month, day } = getEasternDateParts();
   if (month !== 12) return null;

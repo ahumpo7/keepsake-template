@@ -571,9 +571,9 @@ export const ScrapbookBoard: React.FC<ScrapbookBoardProps> = ({
               </button>
             )}
 
-            {/* Canvas Zoom Controls (Desktop / Tablet - mobile uses thumb pill at bottom) */}
+            {/* Canvas Zoom Controls */}
             {viewMode === 'canvas' && (
-              <div className="hidden sm:flex items-center bg-stone-50 border border-stone-200 rounded-xl p-0.5">
+              <div className="flex items-center bg-stone-50 border border-stone-200 rounded-xl p-0.5">
                 <button
                   onClick={handleZoomOut}
                   disabled={zoomLevel <= 0.45}
@@ -1222,84 +1222,6 @@ export const ScrapbookBoard: React.FC<ScrapbookBoardProps> = ({
         coupleName={coupleName}
         isHolidayMode={isHolidayMode}
       />
-
-      {/* Floating Quick Controls on Mobile Screens (for Free Canvas) */}
-      {viewMode === 'canvas' && (
-        <div className="fixed bottom-5 right-4 z-40 sm:hidden bg-stone-900/95 backdrop-blur-md text-white px-3 py-1.5 rounded-full shadow-xl border border-white/20 flex items-center gap-2">
-          {/* Quick Zoom Out (Down to 45%) */}
-          <button
-            onClick={handleZoomOut}
-            disabled={zoomLevel <= 0.45}
-            className="p-1 rounded-full hover:bg-white/20 active:scale-90 transition-all disabled:opacity-30"
-            title="Zoom Out"
-          >
-            <ZoomOut className="w-4 h-4 text-rose-300" />
-          </button>
-
-          {/* Quick 45% / 75% / 100% toggle */}
-          <button
-            onClick={() => {
-              if (zoomLevel > 0.8) handleFit75();
-              else if (zoomLevel > 0.5) handleFit45();
-              else handleResetZoom();
-            }}
-            className="text-xs font-mono font-bold px-2 py-0.5 bg-white/10 rounded-full"
-            title="Tap to cycle: 75% -> 45% -> 100%"
-          >
-            {Math.round(zoomLevel * 100)}%
-          </button>
-
-          {/* Quick Zoom In */}
-          <button
-            onClick={handleZoomIn}
-            disabled={zoomLevel >= 1.20}
-            className="p-1 rounded-full hover:bg-white/20 active:scale-90 transition-all disabled:opacity-30"
-            title="Zoom In"
-          >
-            <ZoomIn className="w-4 h-4 text-rose-300" />
-          </button>
-
-          {/* Quick Move / Lock Toggle on Mobile (Unlocked only) */}
-          {isUnlocked && (
-            <button
-              onClick={() => setIsRearrangeMode(!isRearrangeMode)}
-              className={`text-[10px] font-bold px-2 py-0.5 rounded-full border-l border-white/20 flex items-center gap-1 ${
-                isRearrangeMode 
-                  ? 'bg-rose-500 text-white animate-pulse' 
-                  : 'text-rose-300 hover:text-white'
-              }`}
-              title={isRearrangeMode ? "Lock layout" : "Move photos"}
-            >
-              {isRearrangeMode ? <Lock className="w-3 h-3" /> : <Move className="w-3 h-3" />}
-              <span>{isRearrangeMode ? 'Done' : 'Move'}</span>
-            </button>
-          )}
-
-          {/* Quick Tidy Button on Mobile (Unlocked only) */}
-          {isUnlocked && (
-            <button
-              onClick={() => onTidyPositions ? onTidyPositions('newest') : onResetPositions()}
-              className="text-[10px] font-bold px-2 py-0.5 rounded-full border-l border-white/20 flex items-center gap-1 text-rose-300 hover:text-white active:scale-90 transition-all cursor-pointer"
-              title="Tidy all photos chronologically"
-            >
-              <RotateCcw className="w-3 h-3 text-rose-400" />
-              <span>Tidy</span>
-            </button>
-          )}
-
-          {/* Quick Scatter Button on Mobile (Unlocked only) */}
-          {isUnlocked && (
-            <button
-              onClick={onScatterPositions}
-              className="text-[10px] font-bold px-2 py-0.5 rounded-full border-l border-white/20 flex items-center gap-1 text-rose-300 hover:text-white active:scale-90 transition-all cursor-pointer"
-              title="Auto Scatter polaroids like they were casually tossed on the corkboard"
-            >
-              <Sparkles className="w-3 h-3 text-rose-400" />
-              <span>Scatter</span>
-            </button>
-          )}
-        </div>
-      )}
     </div>
   );
 };
