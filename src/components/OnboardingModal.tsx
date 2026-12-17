@@ -1,7 +1,7 @@
 import React, { useState } from 'react';
 import { Heart, Sparkles, Cloud, Check, Copy, ArrowRight, Lock, Calendar, Users, Palette, ChevronDown, ChevronUp, ExternalLink } from 'lucide-react';
 import type { BoardThemeId, CoupleSettings } from '../types';
-import { testCloudConnection } from '../services/cloudSync';
+import { fetchCloudSettings, testCloudConnection } from '../services/cloudSync';
 import { useBodyScrollLock } from '../utils/scrollLock';
 import { BOARD_THEMES, getEasternYear } from '../utils/yearTheme';
 import { hashPasscode, MIN_PASSPHRASE_LENGTH } from '../utils/passcode';
@@ -58,6 +58,7 @@ export const OnboardingModal: React.FC<OnboardingModalProps> = ({
   const [copiedSql, setCopiedSql] = useState(false);
   const [cloudError, setCloudError] = useState('');
   const [showSupabaseGuide, setShowSupabaseGuide] = useState(true);
+  const [isReconnectMode, setIsReconnectMode] = useState(false);
 
   const hasEnvCloud = Boolean(
     import.meta.env.VITE_SUPABASE_URL && import.meta.env.VITE_SUPABASE_ANON_KEY
@@ -99,6 +100,28 @@ export const OnboardingModal: React.FC<OnboardingModalProps> = ({
           return;
         }
       }
+    }
+
+    const existingCloud = await fetchCloudSettings({
+      ...settings,
+      supabaseUrl: cleanUrl,
+      supabaseAnonKey: cleanKey,
+    });
+
+    if (existingCloud && (existingCloud.setupCompleted || (existingCloud.userName1 && existingCloud.userName1 !== 'Partner 1'))) {
+      onComplete({
+        ...settings,
+        ...existingCloud,
+        setupCompleted: true,
+        supabaseUrl: cleanUrl,
+        supabaseAnonKey: cleanKey,
+      });
+      return;
+    }
+
+    if (isReconnectMode) {
+      setCloudError('Connected to Supabase, but no existing keepsake settings were found. Fill out Step 1 to create a new one.');
+      return;
     }
 
     const p1 = userName1.trim() || 'Partner 1';
@@ -235,10 +258,21 @@ export const OnboardingModal: React.FC<OnboardingModalProps> = ({
               </div>
             </label>
 
-            <div className="pt-2 flex justify-end">
+            <div className="pt-2 flex items-center justify-between gap-2">
               <button
                 type="button"
                 onClick={() => {
+                  setIsReconnectMode(true);
+                  setStep(3);
+                }}
+                className="text-xs font-bold text-stone-500 hover:text-rose-600 underline cursor-pointer"
+              >
+                Already set up? Reconnect Supabase →
+              </button>
+              <button
+                type="button"
+                onClick={() => {
+                  setIsReconnectMode(false);
                   const trimmed = passcode.trim();
                   if (trimmed.length < MIN_PASSPHRASE_LENGTH) {
                     setPasscodeError(`Please enter at least ${MIN_PASSPHRASE_LENGTH} characters.`);
@@ -420,6 +454,12 @@ export const OnboardingModal: React.FC<OnboardingModalProps> = ({
             {cloudError && (
               <p className="text-[11px] font-bold text-red-600">{cloudError}</p>
             )}
+
+            <p className="text-[10px] text-stone-500 leading-relaxed bg-stone-100/80 px-3 py-2 rounded-xl border border-stone-200">
+              💡 <strong>Tip:</strong> To stay logged in across devices and after clearing cookies, also add{' '}
+              <code>VITE_SUPABASE_URL</code> and <code>VITE_SUPABASE_ANON_KEY</code> in{' '}
+              <strong>Vercel → Settings → Environment Variables</strong>.
+            </p>
             </>
             )}
 

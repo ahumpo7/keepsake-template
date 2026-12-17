@@ -27,7 +27,9 @@ import {
   subscribeToCloudUpdates, 
   getSupabaseConfig,
   fetchCloudWallpaper,
-  saveCloudWallpaper
+  saveCloudWallpaper,
+  fetchCloudSettings,
+  saveCloudSettings
 } from './services/cloudSync';
 import { initialMemories, initialSettings, initialMilestones } from './data/initialMemories';
 import type { Memory, CoupleSettings, Milestone, BucketListItem } from './types';
@@ -277,14 +279,33 @@ export function App() {
         saveBucketList(dbBucketList);
       }
 
-      // B. If cloud database is connected, fetch cloud memories & bucket list & wallpaper
+      // B. If cloud database is connected, fetch cloud settings, memories, bucket list & wallpaper
       const effectiveSettings = dbSettings || settings;
       if (getSupabaseConfig(effectiveSettings)) {
-        const [cloudMemories, cloudBucketList, cloudWallpaper] = await Promise.all([
+        const [cloudSettings, cloudMemories, cloudBucketList, cloudWallpaper] = await Promise.all([
+          fetchCloudSettings(effectiveSettings),
           fetchCloudMemories(effectiveSettings),
           fetchCloudBucketList(effectiveSettings),
           fetchCloudWallpaper(effectiveSettings),
         ]);
+
+        if (isMounted && cloudSettings && (cloudSettings.setupCompleted || (cloudSettings.userName1 && cloudSettings.userName1 !== 'Partner 1'))) {
+          const mergedSettings: CoupleSettings = {
+            ...effectiveSettings,
+            ...cloudSettings,
+            supabaseUrl: effectiveSettings.supabaseUrl || cloudSettings.supabaseUrl || '',
+            supabaseAnonKey: effectiveSettings.supabaseAnonKey || cloudSettings.supabaseAnonKey || '',
+          };
+          setSettings(mergedSettings);
+          await saveSettings(mergedSettings);
+          setIsOnboardingOpen(false);
+          try {
+            localStorage.removeItem('keepsake_demo_mode');
+            localStorage.setItem('keepsake_onboarding_done', 'true');
+          } catch {}
+        } else if (isMounted && !cloudSettings && (effectiveSettings.setupCompleted || (effectiveSettings.userName1 && effectiveSettings.userName1 !== 'Partner 1'))) {
+          await saveCloudSettings(effectiveSettings);
+        }
 
         if (isMounted && cloudWallpaper) {
           setCorkboardWallpaper(cloudWallpaper);
@@ -729,9 +750,12 @@ export function App() {
     setSettings(newSettings);
     await saveSettings(newSettings);
 
-    // If cloud was just configured, push current memories up to cloud
-    if (getSupabaseConfig(newSettings) && memories.length > 0) {
-      await syncAllMemoriesToCloud(memories, newSettings);
+    // If cloud is configured, sync settings and push memories up to cloud
+    if (getSupabaseConfig(newSettings)) {
+      await saveCloudSettings(newSettings);
+      if (memories.length > 0) {
+        await syncAllMemoriesToCloud(memories, newSettings);
+      }
     }
   };
 

@@ -282,7 +282,7 @@ export async function fetchCloudMemories(settings?: CoupleSettings): Promise<Mem
     const { data, error } = await client
       .from('couple_memories')
       .select('data')
-      .not('id', 'in', '("bucket_list_global_data","scavenger_hunt_scoreboard","scavenger_hunt_active_game","corkboard_wallpaper","corkboard_card_order","recipes_global_data")');
+      .not('id', 'in', '("bucket_list_global_data","scavenger_hunt_scoreboard","scavenger_hunt_active_game","corkboard_wallpaper","corkboard_card_order","recipes_global_data","couple_settings_global_data")');
 
     if (error) {
       console.warn('Error fetching memories from Supabase:', error);
@@ -591,6 +591,48 @@ export async function saveCloudWallpaper(wallpaperId: string, settings?: CoupleS
     return !error;
   } catch (err) {
     console.warn('Error saving cloud wallpaper:', err);
+    return false;
+  }
+}
+
+// ================= COUPLE SETTINGS CLOUD SYNC =================
+
+export async function fetchCloudSettings(settings?: CoupleSettings): Promise<Partial<CoupleSettings> | null> {
+  const client = getSupabaseClient(settings);
+  if (!client) return null;
+
+  try {
+    const { data, error } = await client
+      .from('couple_memories')
+      .select('data')
+      .eq('id', 'couple_settings_global_data')
+      .maybeSingle();
+
+    if (!error && data?.data && typeof data.data === 'object') {
+      return data.data as Partial<CoupleSettings>;
+    }
+    return null;
+  } catch (err) {
+    console.warn('Error fetching cloud settings:', err);
+    return null;
+  }
+}
+
+export async function saveCloudSettings(settings: CoupleSettings): Promise<boolean> {
+  const client = getSupabaseClient(settings);
+  if (!client) return false;
+
+  // Never upload plaintext legacy passcode; only persist hashed passphrase + config
+  const { passcode: _omitPlaintext, ...safeSettings } = settings;
+  try {
+    const { error } = await client.from('couple_memories').upsert({
+      id: 'couple_settings_global_data',
+      data: { ...safeSettings, updatedAt: Date.now() },
+      updated_at: new Date().toISOString(),
+    });
+    return !error;
+  } catch (err) {
+    console.warn('Error saving cloud settings:', err);
     return false;
   }
 }
